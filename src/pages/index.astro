@@ -2,20 +2,14 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Filter from '../components/Filter.astro';
-import Skills from '../components/Skills.astro';
-import Strengths from '../components/Strengths.astro';
 import Shelf from '../components/Shelf.astro';
 import WorkList from '../components/WorkList.astro';
-import { getWorks, shelfWorks, stats, values, SITE, type Axis } from '../lib/data';
+import { getWorks, shelfWorks, stats, usedValues, SITE, WORK_AXES } from '../lib/data';
 import me from '../assets/me-cutout.png';
 const works = getWorks();
 const s = stats();
-const axes: Axis[] = ['field', 'role', 'context', 'status'];
-const counts: Record<string, Record<string, number>> = {};
-for (const a of axes) {
-  counts[a] = {};
-  for (const v of values(a)) counts[a][v.key] = works.filter((w) => { const x = w.data[a as 'field' | 'role' | 'context' | 'status']; return Array.isArray(x) ? x.includes(v.key) : x === v.key; }).length;
-}
+const [primary, ...axes] = WORK_AXES;
+const counts = Object.fromEntries(WORK_AXES.map((a) => [a, Object.fromEntries(usedValues(a).map((v) => [v.key, v.n]))]));
 ---
 <Base home>
   <section class="hero">
@@ -31,19 +25,16 @@ for (const a of axes) {
     <Shelf works={shelfWorks()} label="主な作品" />
   </section>
 
-  <Strengths />
-  <Skills />
-
   <section class="wrap works" id="works" aria-labelledby="works-h">
     <h2 id="works-h">作ったもの</h2>
     <Filter
-      primary="field"
-      axes={['role', 'context', 'status']}
+      primary={primary}
+      axes={axes}
       counts={counts}
       total={works.length}
       sort={[{ value: 'featured', label: 'おすすめ順' }, { value: 'newest', label: '新しい順' }, { value: 'awards', label: '受賞の多い順' }, { value: 'oldest', label: '古い順' }]}
     />
-    <noscript><p>JavaScript が無効のため絞り込みは使えませんが、全件が以下に並んでいます。分野ごとの固定ページは <a href="/works/by/field/game/">こちら</a>。</p></noscript>
+    <noscript><p>JavaScript が無効のため絞り込みは使えませんが、全件が以下に並んでいます。担当ごとの固定ページは <a href="/works/by/role/client/">こちら</a>。</p></noscript>
     <WorkList works={works} sortable />
     <div class="empty" id="result-empty" hidden>
       <p>この条件に合う作品はありません。</p>

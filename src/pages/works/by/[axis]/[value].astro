@@ -2,17 +2,13 @@
 /** 絞り込み結果の固定URL。JS 不要で共有できる（例: /works/by/field/hardware/）。 */
 import Base from '../../../../layouts/Base.astro';
 import WorkList from '../../../../components/WorkList.astro';
-import { getWorks, values, label, AXIS_LABEL, type Axis } from '../../../../lib/data';
+import { getWorks, worksBy, usedValues, label, AXIS_LABEL, WORK_AXES, type WorkAxis } from '../../../../lib/data';
 
-export async function getStaticPaths() {
-  const axes: Axis[] = ['field', 'role', 'context', 'status'];
-  return axes.flatMap((axis) => values(axis).map((v) => ({ params: { axis, value: v.key } })));
-}
-const axis = Astro.params.axis as Axis;
+export const getStaticPaths = () => WORK_AXES.flatMap((axis) => usedValues(axis).map((v) => ({ params: { axis, value: v.key } })));
+const axis = Astro.params.axis as WorkAxis;
 const value = Astro.params.value!;
-const pick = (w: ReturnType<typeof getWorks>[number]) => w.data[axis as 'field' | 'role' | 'context' | 'status'];
-const works = getWorks().filter((w) => { const v = pick(w); return Array.isArray(v) ? v.includes(value) : v === value; });
-const others = values(axis).map((o) => ({ ...o, n: getWorks().filter((w) => { const v = pick(w); return Array.isArray(v) ? v.includes(o.key) : v === o.key; }).length })).filter((o) => o.n > 0);
+const works = worksBy(axis, value);
+const others = usedValues(axis);
 ---
 <Base title={`${AXIS_LABEL[axis]}: ${label(axis, value)}`} description={`${label(axis, value)} の作品 ${works.length} 件`}>
   <section class="band by-band">
@@ -23,6 +19,6 @@ const others = values(axis).map((o) => ({ ...o, n: getWorks().filter((w) => { co
       <a href="/">すべて<span class="n">{getWorks().length}</span></a>
       {others.map((o) => <a href={`/works/by/${axis}/${o.key}/`} aria-current={o.key === value ? 'page' : undefined}>{o.label}<span class="n">{o.n}</span></a>)}
     </nav>
-    {works.length ? <WorkList works={works} heading="h2" /> : <div class="empty"><p>該当する作品はまだありません。</p></div>}
+    <WorkList works={works} heading="h2" />
   </div>
 </Base>

@@ -59,12 +59,4 @@ const records = defineCollection({
   }),
 });
 
-const skills = defineCollection({
-  loader: file('src/content/skills.yaml', { parser: (text) => (parseYaml(text) as Record<string, unknown>[]).map((k, order) => ({ ...k, order })) }), // 書いた順に並べる
-  schema: z.object({
-    order: z.number(), title: z.string(), axis: z.enum(['field', 'role']), value: z.string(),
-    text: z.string(), tech: z.array(z.string()).default([]),
-  }),
-});
-
-export const collections = { taxonomy, works, records, skills };
+export const collections = { taxonomy, works, records };

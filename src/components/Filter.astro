@@ -20,7 +20,7 @@ interface Props {
   sort?: { value: string; label: string }[];
 }
 const { primary, axes = [], counts = {}, extra = [], search = true, total, unit = '件', sort = [] } = Astro.props;
-const toGroup = (a: Axis): Group => ({ name: a, label: AXIS_LABEL[a], options: values(a).map((v) => ({ ...v, count: counts[a]?.[v.key] })) });
+const toGroup = (a: Axis): Group => ({ name: a, label: AXIS_LABEL[a], options: values(a).map((v) => ({ ...v, count: counts[a] ? counts[a][v.key] ?? 0 : undefined })) });
 const tabs = toGroup(primary).options.filter((o) => o.count === undefined || o.count > 0);
 const groups: Group[] = [...axes.map(toGroup), ...extra];
 ---

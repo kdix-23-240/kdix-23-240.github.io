@@ -1,28 +1,28 @@
-# 分類の語彙はここだけで管理する。作品・実績はキーで参照する。
-# ルール: 1作品しか使わない値は作らない（tech タグに落とす）。各軸 8 個以内。
+# 分類の語彙はここだけで管理する。作品・実績はキーで参照する。書いた順に画面へ並ぶ。
+# 作品を絞り込む軸は role / field / context の3つ。各軸 8 個以内。
+# 使う作品が1つでも値を作ってよい。0件の値は画面に出ず、ページも作られない。
+role:         # 自分の担当（一覧で常に見えるタブ）
+  - { key: client,   label: ゲームクライアント }
+  - { key: frontend, label: Webフロント }
+  - { key: backend,  label: サーバー }
+  - { key: hardware, label: ハードウェア・組み込み }
+  - { key: modeler,  label: 3Dモデル }
+  - { key: director, label: マネジメント }
+  - { key: planner,  label: 企画 }
 field:        # 何を作ったか
   - { key: game,         label: ゲーム }
   - { key: web,          label: Web }
   - { key: hardware,     label: ハードウェア }
   - { key: installation, label: 体験型 }
   - { key: cg,           label: 3DCG }
-  - { key: research,     label: 研究 }
-role:         # 自分の担当
-  - { key: planner,  label: 企画 }
-  - { key: director, label: リーダー }
-  - { key: client,   label: ゲーム実装 }
-  - { key: frontend, label: Web画面 }
-  - { key: backend,  label: サーバー }
-  - { key: hardware, label: ハードウェア }
-  - { key: modeler,  label: モデリング }
 context:      # どこで作ったか
   - { key: hackathon,  label: ハッカソン }
   - { key: exhibition, label: 展示会・コンテスト }
-  - { key: lab,        label: 研究室 }
+  - { key: research,   label: 研究・卒業研究 }
   - { key: club,       label: サークル・団体 }
   - { key: personal,   label: 個人 }
   - { key: work,       label: インターン・業務 }
-status:
+status:       # 公開状況。作品ページに表示するだけで、絞り込みには使わない
   - { key: playable, label: いま遊べる }
   - { key: released, label: 公開済み }
   - { key: wip,      label: 開発中 }

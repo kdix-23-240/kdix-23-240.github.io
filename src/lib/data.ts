@@ -4,6 +4,10 @@ export type Work = CollectionEntry<'works'>;
 export type Rec = CollectionEntry<'records'>;
 export type Axis = 'field' | 'role' | 'context' | 'status' | 'kind' | 'result';
 
+/** 作品を絞り込む軸。先頭が、一覧で常に見えるタブになる */
+export const WORK_AXES = ['role', 'field', 'context'] as const;
+export type WorkAxis = (typeof WORK_AXES)[number];
+
 const taxonomyEntries = await getCollection('taxonomy');
 const taxonomy = new Map(taxonomyEntries.map((t) => [t.id as Axis, t.data.values]));
 
@@ -31,17 +35,13 @@ for (const w of allWorks) {
   assertKnown('field', w.data.field, w.id);
   assertKnown('role', w.data.role, w.id);
   assertKnown('context', [w.data.context], w.id);
+  assertKnown('status', [w.data.status], w.id);
 }
 const allRecords = await getCollection('records');
 const workIds = new Set(allWorks.map((w) => w.id));
 for (const r of allRecords) {
   if (r.data.work && !workIds.has(r.data.work)) throw new Error(`records.yaml: 存在しない作品 "${r.data.work}" を参照しています`);
 }
-
-const allSkills = (await getCollection('skills')).sort((a, b) => a.data.order - b.data.order);
-for (const k of allSkills) assertKnown(k.data.axis, [k.data.value], 'skills.yaml');
-/** 「できること」と、その裏付けになる作品 */
-export const getSkills = () => allSkills.map((k) => ({ ...k.data, id: k.id, works: getWorks().filter((w) => w.data[k.data.axis].includes(k.data.value)) }));
 
 const endOf = (w: Work) => w.data.period.end ?? '9999-99';
 
@@ -50,6 +50,10 @@ export function getWorks(): Work[] {
     b.data.featured - a.data.featured || endOf(b).localeCompare(endOf(a)) || b.data.period.start.localeCompare(a.data.period.start),
   );
 }
+
+export const worksBy = (axis: WorkAxis, value: string) => getWorks().filter((w) => [w.data[axis]].flat().includes(value));
+/** 軸の値と、当てはまる作品の件数。0件の値は含めない */
+export const usedValues = (axis: WorkAxis) => values(axis).map((v) => ({ ...v, n: worksBy(axis, v.key).length })).filter((v) => v.n > 0);
 
 /** トップの棚に出す4作品。headline の「指や声で遊ぶゲーム」が絵で伝わるものを選ぶ */
 const SHELF = ['yubisoccer', 'kanscream', 'gricon', 'streamerio'];

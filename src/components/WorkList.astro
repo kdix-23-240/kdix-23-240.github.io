@@ -24,7 +24,6 @@ const rowText = (w: Work, awardTitles: string[]) => [w.data.title, codename(w), 
         data-field={w.data.field.join(' ')}
         data-role={w.data.role.join(' ')}
         data-context={w.data.context}
-        data-status={w.data.status}
         data-text={rowText(w, recs.map((r) => `${r.data.event} ${r.data.title ?? ''}`))}
         data-sort-date={w.data.period.end ?? '9999-99'}
         data-sort-featured={w.data.featured}
