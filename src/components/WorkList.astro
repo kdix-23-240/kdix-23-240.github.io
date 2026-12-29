@@ -1,23 +1,28 @@
 ---
 /**
  * 作品一覧（リスト表示）。各行は同じ位置に同じ情報を置き、上下に見比べられるようにする。
- * 行に出すのは「名前・一言・どこで/いつ/何人・担当・結果・主リンク」だけ。技術や全リンクは詳細ページへ。
+ * 行に出すのは「番号・名前・一言・どこで/いつ/何人・担当・結果・主リンク」だけ。技術や全リンクは詳細ページへ。
+ * 行ごとに作品のテーマ色（--c）を持ち、マウスを乗せるとページ全体の色味がその色に変わる。
  */
 import { Image } from 'astro:assets';
-import { label, periodLabel, recordsForWork, awardSummary, LINK_LABEL, primaryLink, type Work } from '../lib/data';
+import { label, periodLabel, recordsForWork, awardSummary, LINK_LABEL, primaryLink, workColor, codename, nn, type Work } from '../lib/data';
 interface Props { works: Work[]; sortable?: boolean }
 const { works, sortable = false } = Astro.props;
-const rowText = (w: Work, awardTitles: string[]) => [w.data.title, w.data.summary, ...w.data.tech, ...awardTitles, w.id, ...w.data.field, ...w.data.role, w.data.context].join(' ');
+const rowText = (w: Work, awardTitles: string[]) => [w.data.title, codename(w), w.data.summary, ...w.data.tech, ...awardTitles, w.id, ...w.data.field, ...w.data.role, w.data.context].join(' ');
 ---
 <ul class="work-list" id="work-list" data-sortable={sortable || undefined}>
-  {works.map((w) => {
+  {works.map((w, i) => {
     const recs = recordsForWork(w.id);
     const { awards, finalist, national } = awardSummary(recs);
     const href = `/works/${w.id}/`;
     const link = primaryLink(w);
+    const c = workColor(w);
     return (
       <li
+        class="reveal"
         data-row
+        data-color={c}
+        style={`--c:${c}`}
         data-field={w.data.field.join(' ')}
         data-role={w.data.role.join(' ')}
         data-context={w.data.context}
@@ -29,9 +34,11 @@ const rowText = (w: Work, awardTitles: string[]) => [w.data.title, w.data.summar
       >
         <article class="work">
           <a class="thumb" href={href} tabindex="-1" aria-hidden="true">
-            {w.data.cover ? <Image src={w.data.cover} alt="" width={400} height={225} /> : <div class="ph">NO IMAGE</div>}
+            <span class="idx hud">{nn(i + 1)}</span>
+            {w.data.cover ? <Image src={w.data.cover} alt="" width={400} height={225} /> : <div class="ph"><span class="hud">{codename(w)}</span></div>}
           </a>
           <div class="main">
+            <p class="code hud">{codename(w)}</p>
             <h3 class="title">
               <a href={href}>{w.data.title}</a>
               {w.data.featured >= 2 && <span class="tag tag-featured">代表作</span>}
@@ -48,12 +55,12 @@ const rowText = (w: Work, awardTitles: string[]) => [w.data.title, w.data.summar
           </div>
           <div class="side">
             <div class="result">
-              {awards > 0 && <span class="badge badge-award">受賞 {awards}{national && <small>全国</small>}</span>}
+              {awards > 0 && <span class="badge badge-award">★ 受賞 {awards}{national && <small>全国</small>}</span>}
               {finalist > 0 && <span class="badge badge-finalist">決勝 {finalist}</span>}
-              {awards + finalist === 0 && <span class="muted">受賞なし</span>}
+              {awards + finalist === 0 && <span class="muted hud">NO TROPHY</span>}
             </div>
             <div class="links">
-              {link && <a class={`btn${link.kind === 'play' ? ' btn-primary' : ''}`} href={link.url} target="_blank" rel="noopener">{LINK_LABEL[link.kind]} ↗</a>}
+              {link && <a class={`btn${link.kind === 'play' ? ' btn-primary' : ''}`} href={link.url} target="_blank" rel="noopener">{link.kind === 'play' && <span aria-hidden="true">▶</span>}{LINK_LABEL[link.kind]} ↗</a>}
               <a class="more" href={href}>詳細 →</a>
             </div>
           </div>

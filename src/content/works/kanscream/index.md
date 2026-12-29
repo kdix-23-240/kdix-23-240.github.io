@@ -1,5 +1,7 @@
 ---
 title: KANSCREAM
+codename: KANSCREAM
+color: '#7c3aed'
 summary: 関西 vs 関東 ── 「なんでやねん！」で盤面をひっくり返す改造オセロ
 period:
   start: 2025-02

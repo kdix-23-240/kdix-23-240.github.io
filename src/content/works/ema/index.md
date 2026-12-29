@@ -1,5 +1,7 @@
 ---
 title: E-ma
+codename: E-MA
+color: '#c2410c'
 summary: お寺のお堂を彩る、絵馬と連動するデジタルアトラクション
 period:
   start: 2025-02

@@ -1,5 +1,7 @@
 ---
 title: GriCon
+codename: GRICON
+color: '#e07b24'
 summary: ボタンをなくしたコントローラー ＆ 専用イライラ棒ゲーム
 period:
   start: 2025-05

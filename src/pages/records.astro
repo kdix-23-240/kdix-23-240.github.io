@@ -1,10 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import Filter from '../components/Filter.astro';
-import { getRecords, getWorks, stats, label, fmtYM } from '../lib/data';
+import { getRecords, getWorks, stats, label, fmtYM, workColor } from '../lib/data';
 const recs = getRecords();
 const s = stats();
 const titleOf = new Map(getWorks().map((w) => [w.id, w.data.title]));
+const colorOf = new Map(getWorks().map((w) => [w.id, workColor(w)]));
 const years = [...new Set(recs.map((r) => r.data.date.slice(0, 4)))].sort().reverse();
 const byYear = years.map((y) => ({ y, items: recs.filter((r) => r.data.date.startsWith(y)) }));
 const count = (fn: (r: typeof recs[number]) => boolean) => recs.filter(fn).length;
@@ -15,7 +16,7 @@ const counts = {
 ---
 <Base title="実績" description={`出場 ${s.entered} 回・受賞 ${s.awards} 件の時系列`}>
   <section class="hero hero--sub">
-    <h1>実績<small>新しい順</small></h1>
+    <div class="stage"><span class="stage-no">02</span><span class="stage-code">TROPHIES</span><h1>実績<small>新しい順</small></h1></div>
     <p class="stats">
       <span>出場 <b>{s.entered}</b> イベント</span>
       <span>受賞 <b>{s.awards}</b></span>
@@ -32,8 +33,8 @@ const counts = {
   />
 
   {byYear.map(({ y, items }) => (
-    <section class="year-group" data-group>
-      <div class="year-head"><h2>{y}</h2><span class="muted">{items.length} 件 · 受賞 {items.filter((r) => r.data.result === 'award').reduce((n, r) => n + r.data.count, 0)}</span></div>
+    <section class="year-group reveal" data-group>
+      <div class="year-head"><h2 class="year-num">{y}</h2><span class="muted">{items.length} 件 · 受賞 {items.filter((r) => r.data.result === 'award').reduce((n, r) => n + r.data.count, 0)}</span></div>
       <div class="table-wrap">
         <table>
           <thead><tr><th scope="col">日付</th><th scope="col">イベント</th><th scope="col">種別</th><th scope="col">結果</th><th scope="col">作品</th></tr></thead>
@@ -50,10 +51,10 @@ const counts = {
                 <td>{r.data.event}</td>
                 <td class="nowrap">{label('kind', r.data.kind)}</td>
                 <td><div class="result-cell">
-                  {r.data.result && <span class={`badge badge-${r.data.result}`}>{label('result', r.data.result)}{r.data.count > 1 ? ` ×${r.data.count}` : ''}{r.data.tier === 'national' && <small>全国</small>}</span>}
+                  {r.data.result && <span class={`badge badge-${r.data.result}`}>{r.data.result === 'award' && '★ '}{label('result', r.data.result)}{r.data.count > 1 ? ` ×${r.data.count}` : ''}{r.data.tier === 'national' && <small>全国</small>}</span>}
                   {r.data.title && <b>{r.data.title}</b>}
                 </div></td>
-                <td>{r.data.work ? <a href={`/works/${r.data.work}/`}>{titleOf.get(r.data.work)}</a> : <span class="muted">—</span>}</td>
+                <td>{r.data.work ? <a href={`/works/${r.data.work}/`} data-color={colorOf.get(r.data.work)}>{titleOf.get(r.data.work)}</a> : <span class="muted">—</span>}</td>
               </tr>
             ))}
           </tbody>
@@ -61,5 +62,5 @@ const counts = {
       </div>
     </section>
   ))}
-  <div class="empty" id="result-empty" hidden><p>この条件に合う実績はありません。</p><a class="btn" href="?" id="result-reset">条件を解除して全件を見る</a></div>
+  <div class="empty" id="result-empty" hidden><p class="hud">NO RESULT</p><p>この条件に合う実績はありません。</p><a class="btn" href="?" id="result-reset">条件を解除して全件を見る</a></div>
 </Base>

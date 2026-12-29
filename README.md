@@ -20,6 +20,8 @@
 
 ## 作品を追加する
 
+各作品の frontmatter には任意で `color`（`'#2a9d5c'` のようなテーマ色。行の帯・詳細ページ・背景の色味に使う）と `codename`（`YUBI SOCCER` のような英字名。HUD 風ラベルに出る）を書ける。省略時はサイトのアクセント色と id の大文字になる。
+
 1. `src/content/works/<id>/` を作り、既存の `index.md` をコピーして書き換える。
 2. 受賞・出場があれば `records.yaml` に行を足し、`work: <id>` を付ける。
 3. `npm run build` が通れば完了（分類の値の間違いはここで検出される）。

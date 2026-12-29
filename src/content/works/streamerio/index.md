@@ -1,5 +1,7 @@
 ---
 title: Streamerio
+codename: STREAMERIO
+color: '#e63946'
 summary: 配信者 vs 視聴者 ── ライブ配信そのものを遊び場に変える2Dアクションシューティング
 period:
   start: 2025-09

@@ -1,5 +1,7 @@
 ---
 title: 神は人々の命を落とさない
+codename: KAMI
+color: '#d4a017'
 summary: 「いのち」を拾い集める、24時間ソロ開発アクション
 period:
   start: 2025-05

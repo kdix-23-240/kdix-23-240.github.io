@@ -1,5 +1,7 @@
 ---
 title: イベント周遊促進アプリ
+codename: EVENT APP
+color: '#0d9488'
 summary: 展示型イベント（200〜500名規模）の回遊を促す、推薦 × リアルタイム運営支援アプリ
 period:
   start: 2025-04

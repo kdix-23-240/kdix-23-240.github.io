@@ -1,5 +1,7 @@
 ---
 title: カピバラゲーム
+codename: CAPYBARA
+color: '#65a30d'
 summary: 「カピバラのゲームを作ってほしい！」── 小学生のリクエストに応えたランゲーム
 period:
   start: 2025-03

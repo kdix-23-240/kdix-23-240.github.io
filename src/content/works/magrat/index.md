@@ -1,5 +1,7 @@
 ---
 title: MAGRAT
+codename: MAGRAT
+color: '#475569'
 summary: 磁石を切り替えて敵に立ち向かうアクションゲーム
 period:
   start: 2025-04

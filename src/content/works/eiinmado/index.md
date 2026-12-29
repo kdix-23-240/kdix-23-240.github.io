@@ -1,5 +1,7 @@
 ---
 title: 詠印魔道
+codename: EIINMADO
+color: '#5b21b6'
 summary: 詠唱して、振って、撃ち抜け ── 声 × ジェスチャーの魔法対戦アクション
 period:
   start: 2025-06

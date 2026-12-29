@@ -19,6 +19,8 @@ const works = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
+      codename: z.string().optional(),            // 英字の呼び名（HUD 風ラベルに使う）
+      color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), // 作品のテーマ色。行・詳細ページ・背景の色に使う
       summary: z.string().max(120),
       period: z.object({ start: ym, end: ym.optional() }),
       status: z.enum(['playable', 'released', 'wip', 'archived']),

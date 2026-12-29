@@ -1,5 +1,7 @@
 ---
 title: TalkScope
+codename: TALKSCOPE
+color: '#2563eb'
 summary: 発表中の会話を「バブル」で可視化 ── 音声解析×物理シミュレーションの発表補助Webアプリ
 period:
   start: 2026-02
