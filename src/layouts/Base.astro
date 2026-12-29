@@ -31,7 +31,8 @@ const current = (p: string) => ((p === '/' ? path === '/' || path.startsWith('/w
   <header class="site-header">
     <nav class="wrap" aria-label="サイト内">
       {!home && <a class="brand" href="/">{SITE.name.replace(' ', '')}</a>}
-      <a href="/" aria-current={current('/')}>作品</a>
+      <a href="/#skills">できること</a>
+      <a href="/#works" aria-current={home ? undefined : current('/')}>作品</a>
       <a href="/records/" aria-current={current('/records')}>実績</a>
     </nav>
   </header>

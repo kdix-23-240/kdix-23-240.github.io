@@ -16,12 +16,12 @@ const primary = primaryLink(w);
 const links = [...w.data.links].sort((a, b) => Number(b === primary) - Number(a === primary));
 const linkText = (l: typeof w.data.links[number]) => ['site', 'article', 'other'].includes(l.kind) && l.label && l.label !== LINK_LABEL[l.kind] ? `${LINK_LABEL[l.kind]}（${l.label}）` : LINK_LABEL[l.kind];
 ---
-<Base title={w.data.title} description={w.data.summary} ground={workColor(w)} on={inkOn(workColor(w))}>
+<Base title={w.data.title} description={w.data.what} ground={workColor(w)} on={inkOn(workColor(w))}>
   <section class="band detail-band">
     <div class:list={['wrap', { 'no-art': !w.data.cover }]}>
       <div class="detail-head">
         <h1>{w.data.title}</h1>
-        <p>{w.data.summary}</p>
+        <p>{w.data.what}</p>
         {links.length > 0 && (
           <div class="detail-links">
             {links.map((l) => <a class:list={['btn', { 'btn-solid': l === primary }]} href={l.url} target="_blank" rel="noopener">{linkText(l)}</a>)}
@@ -33,6 +33,11 @@ const linkText = (l: typeof w.data.links[number]) => ['site', 'article', 'other'
   </section>
 
   <div class="wrap detail">
+    <dl class="did">
+      <div><dt>自分の担当</dt><dd>{w.data.team.mine ?? w.data.role.map((k) => label('role', k)).join('、')}{w.data.team.size > 1 && `（${w.data.team.size}人チーム）`}</dd></div>
+      <div><dt>やったこと</dt><dd>{w.data.did}</dd></div>
+      <div><dt>技術</dt><dd>{w.data.tech.join('、')}</dd></div>
+    </dl>
     <aside aria-label="実績と基本情報">
       {recs.length > 0 && (
         <section>
@@ -52,8 +57,6 @@ const linkText = (l: typeof w.data.links[number]) => ['site', 'article', 'other'
         <dl class="facts">
           <dt>期間</dt><dd>{periodLabel(w)}</dd>
           <dt>人数</dt><dd>{w.data.team.size === 1 ? '個人制作' : `${w.data.team.size}人`}</dd>
-          <dt>自分の担当</dt><dd>{w.data.team.mine ?? w.data.role.map((k) => label('role', k)).join('、')}</dd>
-          <dt>技術</dt><dd>{w.data.tech.join('、')}</dd>
           <dt>{AXIS_LABEL.status}</dt><dd>{label('status', w.data.status)}</dd>
           <dt>{AXIS_LABEL.context}</dt><dd><a href={`/works/by/context/${w.data.context}/`}>{label('context', w.data.context)}</a></dd>
           <dt>{AXIS_LABEL.field}</dt><dd>{w.data.field.map((k) => <a href={`/works/by/field/${k}/`}>{label('field', k)}</a>)}</dd>
@@ -62,6 +65,7 @@ const linkText = (l: typeof w.data.links[number]) => ['site', 'article', 'other'
       </section>
     </aside>
     <div class="prose">
+      <p class="catch">{w.data.summary}</p>
       <Content />
       {w.data.shots.map((s) => <figure><Image src={s} alt={`${w.data.title} の画面`} width={1360} /></figure>)}
     </div>

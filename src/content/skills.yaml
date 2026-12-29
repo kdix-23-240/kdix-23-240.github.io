@@ -1,0 +1,32 @@
+# トップの「できること」。初めて見る人が、エンジニアとしての守備範囲をつかむための欄。
+# axis / value に当てはまる作品が自動で並び、件数もそこから数える。書くのは作品本文で確かめられる事実だけ。
+- id: client
+  title: ゲームクライアント
+  axis: role
+  value: client
+  text: ゲーム本体の実装。操作、画面、サーバーとの同期までを受け持ちます。いちばん経験が多い領域です。
+  tech: [Unity, 'C#', R3, UniTask, VContainer, RE-Engine]
+- id: frontend
+  title: Webフロントエンド
+  axis: role
+  value: frontend
+  text: 画面の設計から実装まで。どちらの作品もフロントは1人で担当しました。
+  tech: [React, TypeScript, Vite, Zustand, Tailwind CSS]
+- id: backend
+  title: サーバーとインフラ
+  axis: role
+  value: backend
+  text: API、推薦エンジン、データベース、クラウド構成を1人で設計しました。
+  tech: [Fastify, FastAPI, MySQL, Cloud Run]
+- id: hardware
+  title: 自作デバイスとの連携
+  axis: field
+  value: hardware
+  text: 自作コントローラーやリング型デバイスの入力を、ゲーム側につなぎます。
+  tech: [Unity, 自作ハードウェア]
+- id: lead
+  title: チームのリード
+  axis: role
+  value: director
+  text: リーダーやディレクターとして、分担を決め、並行して作れる設計にして完成まで進めます。
+  tech: []

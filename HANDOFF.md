@@ -12,8 +12,8 @@
 ## 現在の状態（完了していること）
 - Astro 7 の静的サイト。`src/content/works/<id>/index.md`（作品、1作品1フォルダ、画像同梱）、`src/content/records.yaml`（出場・受賞の正本、`work: <id>` で作品に紐づく）、`src/content/taxonomy.yaml`（分類語彙。未知の値はビルドが落ちる）。トップの数字はすべて records から算出。
 - ページ: `/`（作品一覧）、`/works/<id>/`、`/works/by/<軸>/<値>/`（絞り込みの固定URL）、`/records/`（年ごとの表）、`/2026/`（旧サイトそのまま）。
-- 一覧のUX（NN/g・Baymard・Smashing・Laws of UX を読んで設計。根拠は PRINCIPLES.md 末尾）: 「分野」だけ常時見えるタブ（すべて付き）、担当・作った場・公開状況・キーワードは「さらに絞り込む」の中。同じ軸はOR、軸をまたぐとAND、状態はURLクエリに同期（`?field=game&role=director&sort=awards`）。行は「絵・名前・一言・賞の名前・分野/場/期間/人数/担当/公開状況・主リンク1つ・詳細」を同じ位置に。JS無しでも全件表示。
-- 見た目は「ゲーム屋の棚」（考え方は PRINCIPLES.md）。黄 `#FFD500`・墨・白 + 作品ごとの frontmatter `color`、書体は LINE Seed JP のみ。トップは切り抜き写真と作品の棚、詳細ページはその作品色の地、実績ページは月ごとの積み木と年ごとの表。
+- 一覧のUX（NN/g・Baymard・Smashing・Laws of UX を読んで設計。根拠は PRINCIPLES.md 末尾）: 「分野」だけ常時見えるタブ（すべて付き）、担当・作った場・公開状況・キーワードは「さらに絞り込む」の中。同じ軸はOR、軸をまたぐとAND、状態はURLクエリに同期（`?field=game&role=director&sort=awards`）。行は「絵・名前・これは何か（`what`）・自分の担当・やったこと（`did`）・技術・賞・場/期間/人数/公開状況・主リンク1つ・詳細」を同じ位置に。JS無しでも全件表示。
+- 見た目は「ゲーム屋の棚」（考え方は PRINCIPLES.md）。黄 `#FFD500`・墨・白 + 作品ごとの frontmatter `color`、書体は LINE Seed JP のみ。読み手は三上も作品も知らない人。トップは職種と切り抜き写真、作品の棚、「できること」（`src/content/skills.yaml`）、作品一覧の順。詳細ページはその作品色の地、実績ページは月ごとの積み木と年ごとの表。
 - Playwright で確認済み: 37ページビルド、JSエラー0、絞り込み/URL同期/空状態/JS無効、スマホ横はみ出し無し、タップ領域44px、バー固定表示、幅360〜1920pxで横はみ出し・背表紙の文字の重なり無し。
 - GitHub Actions でのデプロイ用 `.github/workflows/deploy.yml` を作成済み（まだ main に入っていない）。
 - 共有用プレビューは `npm run build:preview` で `dist-preview/` を作り（`_astro/`→`assets/`、相対リンク化）、Claude artifact（slug `4a545865-f380-404a-a50e-96859d305177`、URL https://claude.ai/artifact/ABMYTRhbJGcNzy8rkJtYo8）に `publish_files` の mode=replace で上げている。
@@ -23,6 +23,7 @@
 - `src/components/Filter.astro` … タブ+詳細パネル+並び替え+URL同期の一式（`[data-row]`, `[data-group]`, `[data-sortable]` 規約）
 - `src/components/WorkList.astro` … 一覧の行
 - `src/components/Shelf.astro` … 作品の棚（トップ・詳細・404）
+- `src/components/Skills.astro` … できること
 - `src/components/Plate.astro` … 作品色の台紙に絵を載せる
 - `src/components/Figures.astro` … 作品数・受賞数などの数字
 - `src/layouts/Base.astro` … head/フォント/ヘッダー/フッター

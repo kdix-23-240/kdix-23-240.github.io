@@ -38,6 +38,11 @@ for (const r of allRecords) {
   if (r.data.work && !workIds.has(r.data.work)) throw new Error(`records.yaml: 存在しない作品 "${r.data.work}" を参照しています`);
 }
 
+const allSkills = (await getCollection('skills')).sort((a, b) => a.data.order - b.data.order);
+for (const k of allSkills) assertKnown(k.data.axis, [k.data.value], 'skills.yaml');
+/** 「できること」と、その裏付けになる作品 */
+export const getSkills = () => allSkills.map((k) => ({ ...k.data, id: k.id, works: getWorks().filter((w) => w.data[k.data.axis].includes(k.data.value)) }));
+
 const endOf = (w: Work) => w.data.period.end ?? '9999-99';
 
 export function getWorks(): Work[] {
@@ -112,7 +117,8 @@ export const SITE = {
   alias: 'KASHU',
   title: 'Playing Director / Game Client',
   founder: 'Founder of kitbucket',
-  tagline: 'ゲームを中心に、Web・ハードウェアも作っています。これまでの作品と実績をまとめたページです。',
+  headline: 'Unity / C# のゲームクライアントエンジニア',
+  tagline: 'ゲームを軸に、Webやハードウェアと連携する作品も作っています。',
   social: [
     { label: 'GitHub', url: 'https://github.com/kdix-23-240' },
     { label: 'X', url: 'https://x.com/game_game_nuts' },

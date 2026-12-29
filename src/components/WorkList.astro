@@ -1,13 +1,13 @@
 ---
 /**
  * 作品一覧。各行は同じ位置に同じ情報を置き、上下に見比べられるようにする。
- * 結果は件数ではなく賞の名前で出す。技術や全リンクは詳細ページへ。
+ * 作品を知らない人が読む前提で、「これは何か」→「自分の担当」→「やったこと」→「技術」→「賞」の順に置く。
  */
 import Plate from './Plate.astro';
-import { label, periodLabel, recordsForWork, awardSummary, fmtYM, LINK_LABEL, AXIS_LABEL, primaryLink, codename, type Work } from '../lib/data';
+import { label, periodLabel, recordsForWork, awardSummary, LINK_LABEL, primaryLink, codename, type Work } from '../lib/data';
 interface Props { works: Work[]; sortable?: boolean; heading?: 'h2' | 'h3' }
 const { works, sortable = false, heading: H = 'h3' } = Astro.props;
-const rowText = (w: Work, awardTitles: string[]) => [w.data.title, codename(w), w.data.summary, ...w.data.tech, ...awardTitles, w.id, ...w.data.field, ...w.data.role, w.data.context].join(' ');
+const rowText = (w: Work, awardTitles: string[]) => [w.data.title, codename(w), w.data.summary, w.data.what, w.data.did, w.data.team.mine ?? '', ...w.data.tech, ...awardTitles, w.id, ...w.data.field, ...w.data.role, w.data.context].join(' ');
 ---
 <ul class="work-list" id="work-list" data-sortable={sortable || undefined}>
   {works.map((w, i) => {
@@ -32,22 +32,20 @@ const rowText = (w: Work, awardTitles: string[]) => [w.data.title, codename(w), 
           <a class="work-art" href={href} tabindex="-1" aria-hidden="true"><Plate work={w} eager={i < 1} /></a>
           <div class="work-body">
             <H class="work-title"><a href={href}>{w.data.title}</a></H>
-            <p class="work-summary">{w.data.summary}</p>
-            {won.length > 0 && (
-              <ul class="wins">
-                {won.map((r) => (
-                  <li><span class={`mark mark-${r.data.result}`}>{r.data.title}</span> <span class="wins-at">{r.data.event}{r.data.tier === 'national' && '（全国）'} <time datetime={r.data.date}>{fmtYM(r.data.date)}</time></span></li>
-                ))}
-              </ul>
-            )}
-            <dl class="work-facts">
-              <div><dt>{AXIS_LABEL.field}</dt><dd>{w.data.field.map((k) => label('field', k)).join('、')}</dd></div>
-              <div><dt>{AXIS_LABEL.context}</dt><dd>{label('context', w.data.context)}</dd></div>
-              <div><dt>期間</dt><dd>{periodLabel(w)}</dd></div>
-              <div><dt>人数</dt><dd>{w.data.team.size === 1 ? '個人制作' : `${w.data.team.size}人`}</dd></div>
-              <div><dt>{AXIS_LABEL.role}</dt><dd>{w.data.role.map((k) => label('role', k)).join('、')}</dd></div>
-              <div><dt>{AXIS_LABEL.status}</dt><dd>{label('status', w.data.status)}</dd></div>
+            <p class="work-what">{w.data.what}</p>
+            <dl class="did">
+              <div><dt>自分の担当</dt><dd>{w.data.team.mine ?? w.data.role.map((k) => label('role', k)).join('、')}</dd></div>
+              <div><dt>やったこと</dt><dd>{w.data.did}</dd></div>
+              <div><dt>技術</dt><dd>{w.data.tech.join('、')}</dd></div>
+              {won.length > 0 && <div><dt>受賞など</dt><dd>
+                <ul class="wins">
+                  {won.map((r) => (
+                    <li><span class={`mark mark-${r.data.result}`}>{r.data.title}</span> <span class="wins-at">{r.data.event}{r.data.tier === 'national' && '（全国）'}</span></li>
+                  ))}
+                </ul>
+              </dd></div>}
             </dl>
+            <p class="work-meta">{[label('context', w.data.context), periodLabel(w), w.data.team.size === 1 ? '個人制作' : `${w.data.team.size}人チーム`, label('status', w.data.status)].map((t) => <span>{t}</span>)}</p>
             <p class="work-links">
               {link && <a class="btn btn-solid" href={link.url} target="_blank" rel="noopener" aria-label={`${w.data.title}: ${LINK_LABEL[link.kind]}（外部サイト）`}>{LINK_LABEL[link.kind]}</a>}
               <a class="btn" href={href} aria-label={`${w.data.title} の詳細`}>詳細</a>

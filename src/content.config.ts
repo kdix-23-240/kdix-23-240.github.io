@@ -21,7 +21,9 @@ const works = defineCollection({
       title: z.string(),
       codename: z.string().optional(),            // 英字の呼び名（キーワード検索の対象）
       color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), // パッケージの色。棚・一覧・詳細ページの地に使う
-      summary: z.string().max(120),
+      summary: z.string().max(120),               // キャッチコピー（作品ページの冒頭）
+      what: z.string().max(40),                   // 作品を知らない人向けの「これは何か」。固有名詞や比喩を避ける
+      did: z.string().max(110),                   // 自分がエンジニアとして何をしたか。本文で確かめられる事実だけ
       period: z.object({ start: ym, end: ym.optional() }),
       status: z.enum(['playable', 'released', 'wip', 'archived']),
       field: z.array(z.string()).min(1),
@@ -56,4 +58,12 @@ const records = defineCollection({
   }),
 });
 
-export const collections = { taxonomy, works, records };
+const skills = defineCollection({
+  loader: file('src/content/skills.yaml', { parser: (text) => (parseYaml(text) as Record<string, unknown>[]).map((k, order) => ({ ...k, order })) }), // 書いた順に並べる
+  schema: z.object({
+    order: z.number(), title: z.string(), axis: z.enum(['field', 'role']), value: z.string(),
+    text: z.string(), tech: z.array(z.string()).default([]),
+  }),
+});
+
+export const collections = { taxonomy, works, records, skills };

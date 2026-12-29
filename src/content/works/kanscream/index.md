@@ -3,6 +3,8 @@ title: KANSCREAM
 codename: KANSCREAM
 color: '#7c3aed'
 summary: 関西 vs 関東 ── 「なんでやねん！」で盤面をひっくり返す改造オセロ
+what: 「なんでやねん！」と叫ぶと盤面がひっくり返る、改造オセロ
+did: オセロの基幹システムを実装。音声認識と同期は得意なメンバーに割り振り、初めてのリーダーとして完成させた。
 period:
   start: 2025-02
   end: 2025-04

@@ -3,6 +3,8 @@ title: ゆびサッカー
 codename: YUBI SOCCER
 color: '#2a9d5c'
 summary: スマホ一台で、自分の指が選手になる ── 専用機材のいらないオンライン対戦サッカー
+what: スマホのカメラに指をかざして操作する、オンライン対戦サッカー
+did: Three.js 版を Unity で作り直し、クライアントを1人で実装。処理を計測して詰め、フレームタイムを60msから16msに短縮。
 period:
   start: 2025-08
   end: 2025-12
