@@ -1,0 +1,18 @@
+---
+/** 経験のある領域。領域ごとに、説明・技術・該当作品への入口を並べる。件数は作品データから数える。 */
+import { getSkills } from '../lib/data';
+const skills = getSkills();
+---
+<section class="wrap skills" id="skills" aria-labelledby="skills-h">
+  <h2 id="skills-h">経験のある領域</h2>
+  <ul>
+    {skills.map((k) => (
+      <li>
+        <h3>{k.title}</h3>
+        <p>{k.text}{k.id === 'lead' && `最大${Math.max(...k.works.map((w) => w.data.team.size))}人のチームを経験しています。`}</p>
+        <p class="skill-tech">{k.tech.join('、')}</p>
+        <a href={`/works/by/${k.axis}/${k.value}/`} aria-label={`${k.title}の${k.works.length}作品を見る`}>{k.works.length}作品</a>
+      </li>
+    ))}
+  </ul>
+</section>

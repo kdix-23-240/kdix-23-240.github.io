@@ -25,9 +25,10 @@ const rewrite = (html, depth) => {
   const fix = (u) => {
     if (u.startsWith('//') || !u.startsWith('/')) return u;
     if (u.startsWith('/2026/')) return LIVE + u;
-    const [pathPart, query = ''] = u.replace(/^\/_astro\//, '/assets/').split('?');
+    const [noHash, hash = ''] = u.split('#');
+    const [pathPart, query = ''] = noHash.replace(/^\/_astro\//, '/assets/').split('?');
     const p = pathPart.endsWith('/') ? pathPart + 'index.html' : pathPart;
-    return rel + p.slice(1) + (query ? '?' + query : '');
+    return rel + p.slice(1) + (query ? '?' + query : '') + (hash ? '#' + hash : '');
   };
   return html
     .replace(/\b(href|src)="([^"]*)"/g, (_, a, u) => `${a}="${fix(u)}"`)

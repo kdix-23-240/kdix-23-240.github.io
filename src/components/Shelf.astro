@@ -1,0 +1,25 @@
+---
+/**
+ * 作品の箱を棚に並べる。読み手は作品名を知らないので、箱の題字は「これは何か」（what）で、作品名は小さく添える。
+ */
+import { Image } from 'astro:assets';
+import { recordsForWork, awardSummary, sceneOf, workStyle, type Work } from '../lib/data';
+interface Props { works: Work[]; label: string }
+const { works, label } = Astro.props;
+---
+<nav class="shelf" aria-label={label}>
+  <ul>
+    {works.map((w, i) => {
+      const n = awardSummary(recordsForWork(w.id)).awards;
+      return (
+        <li style={`${workStyle(w)};--i:${i}`}>
+          <a href={`/works/${w.id}/`}>
+            {sceneOf(w) && <span class="box-art"><Image src={sceneOf(w)!} alt="" width={640} loading="eager" /></span>}
+            <b class="box-what">{w.data.what}</b>
+            <span class="box-name">{w.data.title}{n > 0 && <span class="won">受賞{n}</span>}</span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</nav>

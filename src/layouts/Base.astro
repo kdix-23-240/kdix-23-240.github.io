@@ -1,15 +1,16 @@
 ---
 import '../styles/base.css';
-import { SITE, ACCENT } from '../lib/data';
-interface Props { title?: string; description?: string; theme?: string }
-const { title, description = SITE.tagline, theme = ACCENT } = Astro.props;
+import { SITE, GROUND } from '../lib/data';
+/** ground: ページ上部の帯の色 / on: その上の文字色 */
+interface Props { title?: string; description?: string; ground?: string; on?: string; home?: boolean }
+const { title, description = SITE.tagline, ground = GROUND, on, home = false } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} / ${SITE.nameEn}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname;
-const current = (p: string) => ((p === '/' ? !path.startsWith('/records') : path.startsWith(p)) ? 'page' : undefined);
+const current = (p: string) => ((p === '/' ? path === '/' || path.startsWith('/works') : path.startsWith(p)) ? 'page' : undefined);
 ---
 <!DOCTYPE html>
-<html lang="ja" style={`--theme: ${theme}`}>
+<html lang="ja" style={`--ground:${ground}${on ? `;--on-ground:${on}` : ''}`}>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -20,96 +21,31 @@ const current = (p: string) => ((p === '/' ? !path.startsWith('/records') : path
   <meta property="og:description" content={description} />
   <meta property="og:type" content="website" />
   <meta property="og:url" content={canonical} />
-  <meta name="theme-color" content={theme} />
+  <meta name="theme-color" content={ground} />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=IBM+Plex+Mono:wght@400;600&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet" />
-  <script is:inline>document.documentElement.classList.add('js');</script>
+  <link href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&display=swap" rel="stylesheet" />
 </head>
-<body>
+<body class={home ? 'home' : undefined}>
   <a class="skip" href="#main">本文へ</a>
-
-  <!-- 背景の演出。情報は一切持たないので支援技術からは隠す -->
-  <div class="atmosphere" aria-hidden="true">
-    <div class="atmo-wash"></div>
-    <span class="atmo-blob atmo-blob--1"></span>
-    <span class="atmo-blob atmo-blob--2"></span>
-    <span class="atmo-blob atmo-blob--3"></span>
-    <div class="atmo-floats">
-      <span class="atmo-deco atmo-deco--x" style="top:4%;left:-1.5%;font-size:150px">×</span>
-      <span class="atmo-deco atmo-deco--x" style="bottom:10%;right:5%;font-size:92px;animation-delay:-6s">×</span>
-      <span class="atmo-deco atmo-deco--ring" style="top:18%;right:16%;width:72px;height:72px"></span>
-      <span class="atmo-deco atmo-deco--ring" style="bottom:28%;left:22%;width:36px;height:36px;animation-delay:-9s"></span>
-      <span class="atmo-deco atmo-deco--square" style="top:62%;left:8%"></span>
-      <span class="atmo-deco atmo-deco--tri" style="top:40%;right:7%"></span>
-      <span class="atmo-deco atmo-deco--label" style="top:14%;left:38%">// PLAYING_DIRECTOR</span>
-      <span class="atmo-deco atmo-deco--label" style="bottom:18%;right:30%">QUEST LOG</span>
-      <span class="atmo-deco atmo-deco--label" style="top:70%;right:12%">Unity / C#</span>
-      <span class="atmo-deco atmo-deco--dots" style="top:30%;left:12%">● ● ●</span>
-    </div>
-    <div class="atmo-grain"></div>
-  </div>
-
   <header class="site-header">
-    <div class="wrap">
-      <a class="brand" href="/">AKIHIDE MIKAMI<span class="cursor">_</span></a>
-      <nav aria-label="サイト内">
-        <a href="/" aria-current={current('/')}><span class="hud">01</span>作品</a>
-        <a href="/records/" aria-current={current('/records')}><span class="hud">02</span>実績</a>
-        <a class="ext" href={SITE.social[0].url} target="_blank" rel="me noopener">GitHub ↗</a>
-      </nav>
-    </div>
+    <nav class="wrap" aria-label="サイト内">
+      {!home && <a class="brand" href="/">{SITE.name.replace(' ', '')}</a>}
+      <a href="/#strengths">強み</a>
+      <a href="/#works" aria-current={home ? undefined : current('/')}>作品</a>
+      <a href="/records/" aria-current={current('/records')}>実績</a>
+    </nav>
   </header>
-  <main id="main" class="wrap">
-    <slot />
-  </main>
+  <main id="main"><slot /></main>
+  <slot name="after" />
   <footer class="site-footer">
     <div class="wrap">
-      <span class="hud">© {SITE.name}</span>
-      {SITE.social.map((s) => <a href={s.url} rel="me noopener" target="_blank">{s.label} ↗</a>)}
-      <a href="/2026/">以前のポートフォリオ（2026年版）</a>
+      <p><b>{SITE.name}</b><br />{SITE.nameEn} / {SITE.alias}<br />{SITE.title}<br />{SITE.founder}</p>
+      <ul>
+        {SITE.social.map((s) => <li><a href={s.url} rel="me noopener" target="_blank">{s.label}</a></li>)}
+        <li><a href="/2026/">以前のポートフォリオ（2026年版）</a></li>
+      </ul>
     </div>
   </footer>
-
-  <script>
-    // 演出まわり。動きを抑える設定なら何もしない。
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const root = document.documentElement;
-
-    // 1) マウス位置で背景をわずかに揺らす（マウスのある端末だけ）
-    if (!reduced && matchMedia('(hover: hover) and (pointer: fine)').matches) {
-      let raf = 0;
-      document.addEventListener('pointermove', (e) => {
-        if (raf) return;
-        raf = requestAnimationFrame(() => {
-          root.style.setProperty('--mx', String((e.clientX / innerWidth - 0.5) * 2));
-          root.style.setProperty('--my', String((e.clientY / innerHeight - 0.5) * 2));
-          raf = 0;
-        });
-      });
-    }
-
-    // 2) スクロールで要素をふわっと出す
-    const els = [...document.querySelectorAll<HTMLElement>('.reveal')];
-    if (reduced || !('IntersectionObserver' in window)) els.forEach((el) => el.classList.add('is-in'));
-    else {
-      const io = new IntersectionObserver((entries) => {
-        for (const en of entries) if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
-      }, { rootMargin: '0px 0px -8% 0px' });
-      els.forEach((el) => io.observe(el));
-    }
-
-    // 3) 作品の色でページ全体の色味を変える（行にマウスを乗せたとき / 離れたら元に戻す）
-    const base = getComputedStyle(root).getPropertyValue('--theme').trim();
-    const setTheme = (c: string) => root.style.setProperty('--theme', c || base);
-    document.addEventListener('pointerover', (e) => {
-      const el = (e.target as HTMLElement).closest<HTMLElement>('[data-color]');
-      setTheme(el?.dataset.color ?? '');
-    });
-    document.addEventListener('focusin', (e) => {
-      const el = (e.target as HTMLElement).closest<HTMLElement>('[data-color]');
-      setTheme(el?.dataset.color ?? '');
-    });
-  </script>
 </body>
 </html>

@@ -19,9 +19,11 @@ const works = defineCollection({
   schema: ({ image }) =>
     z.object({
       title: z.string(),
-      codename: z.string().optional(),            // 英字の呼び名（HUD 風ラベルに使う）
-      color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), // 作品のテーマ色。行・詳細ページ・背景の色に使う
-      summary: z.string().max(120),
+      codename: z.string().optional(),            // 英字の呼び名（キーワード検索の対象）
+      color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), // パッケージの色。棚・一覧・詳細ページの地に使う
+      summary: z.string().max(120),               // キャッチコピー（作品ページの冒頭）
+      what: z.string().max(24),                   // 作品を知らない人向けの「これは何か」。一覧や棚の見出しになる。固有名詞や比喩を避ける
+      did: z.string().max(110),                   // 自分がエンジニアとして何をしたか。本文で確かめられる事実だけ
       period: z.object({ start: ym, end: ym.optional() }),
       status: z.enum(['playable', 'released', 'wip', 'archived']),
       field: z.array(z.string()).min(1),
@@ -33,7 +35,8 @@ const works = defineCollection({
       links: z
         .array(z.object({ kind: z.enum(['play', 'video', 'repo', 'article', 'site', 'other']), url: z.string().url(), label: z.string().optional() }))
         .default([]),
-      cover: image().optional(),
+      cover: image().optional(),                  // 題字やロゴの絵。作品ページで使う
+      scene: image().optional(),                  // 遊んでいる画面や現物の絵。知らない人にはロゴより伝わるので、棚と一覧で優先して使う
       shots: z.array(image()).default([]),
     }),
 });
@@ -56,4 +59,12 @@ const records = defineCollection({
   }),
 });
 
-export const collections = { taxonomy, works, records };
+const skills = defineCollection({
+  loader: file('src/content/skills.yaml', { parser: (text) => (parseYaml(text) as Record<string, unknown>[]).map((k, order) => ({ ...k, order })) }), // 書いた順に並べる
+  schema: z.object({
+    order: z.number(), title: z.string(), axis: z.enum(['field', 'role']), value: z.string(),
+    text: z.string(), tech: z.array(z.string()).default([]),
+  }),
+});
+
+export const collections = { taxonomy, works, records, skills };

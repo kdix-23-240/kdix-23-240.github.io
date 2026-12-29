@@ -3,6 +3,8 @@ title: GriCon
 codename: GRICON
 color: '#e07b24'
 summary: ボタンをなくしたコントローラー ＆ 専用イライラ棒ゲーム
+what: 握って傾けて遊ぶ、ボタンのないコントローラー
+did: ハードウェア担当と連携し、ステージ選択からリザルトまで傾きと握りだけで操作できるゲームに作り込んだ。
 period:
   start: 2025-05
   end: 2025-07
@@ -30,6 +32,7 @@ links:
     url: https://github.com/kdix-23-240/GriCon
     label: GitHub
 cover: ./cover.png
+scene: ./scene.jpg
 ---
 
 握る・傾ける・振るだけで遊ぶ、ボタンのないコントローラーと専用イライラ棒ゲーム。「操作を覚える」という壁を入力デバイスごと作り変えた一作。

@@ -1,7 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
+import Shelf from '../components/Shelf.astro';
+import { shelfWorks } from '../lib/data';
 ---
 <Base title="ページが見つかりません">
-  <h1>ページが見つかりません</h1>
-  <p><a href="/">作品一覧へ</a> ／ <a href="/records/">実績へ</a> ／ <a href="/2026/">2026年版（旧サイト）へ</a></p>
+  <section class="shelf-band shelf-band--page">
+    <div class="wrap shelf-head"><h1>ページが見つかりません</h1><p><a href="/">作品一覧</a><a href="/records/">実績</a><a href="/2026/">2026年版（旧サイト）</a></p></div>
+    <Shelf works={shelfWorks()} label="主な作品" />
+  </section>
 </Base>

@@ -2,9 +2,12 @@
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Filter from '../components/Filter.astro';
+import Skills from '../components/Skills.astro';
+import Strengths from '../components/Strengths.astro';
+import Shelf from '../components/Shelf.astro';
 import WorkList from '../components/WorkList.astro';
-import { getWorks, getRecords, stats, values, SITE, type Axis } from '../lib/data';
-import me from '../assets/me.png';
+import { getWorks, shelfWorks, stats, values, SITE, type Axis } from '../lib/data';
+import me from '../assets/me-cutout.png';
 const works = getWorks();
 const s = stats();
 const axes: Axis[] = ['field', 'role', 'context', 'status'];
@@ -13,41 +16,26 @@ for (const a of axes) {
   counts[a] = {};
   for (const v of values(a)) counts[a][v.key] = works.filter((w) => { const x = w.data[a as 'field' | 'role' | 'context' | 'status']; return Array.isArray(x) ? x.includes(v.key) : x === v.key; }).length;
 }
-const firstYear = Math.min(...[...works.map((w) => w.data.period.start), ...getRecords().map((r) => r.data.date)].map((d) => Number(d.slice(0, 4))));
 ---
-<Base>
-  <section class="hero hero--player reveal is-in">
-    <div class="hero-copy">
-      <p class="eyebrow"><span class="eyebrow-line"></span>PLAYER FILE ── {SITE.title}</p>
-      <h1>{SITE.name}<small>{SITE.nameEn} / {SITE.alias}</small></h1>
-      <p class="lede">{SITE.tagline}</p>
-      <p class="hero-cta">
-        <a class="btn btn-primary btn-lg" href="#works">作品を見る ↓</a>
-        <a class="btn btn-lg" href="/records/">実績を見る →</a>
-      </p>
-    </div>
-    <aside class="player-file" aria-label="プレイヤー情報">
-      <div class="pf-card">
-        <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
-        <div class="pf-head"><span class="hud">PLAYER FILE</span><span class="hud"><i class="dot"></i>NO.001</span></div>
-        <div class="pf-portrait">
-          <Image src={me} alt={`${SITE.name}の写真`} width={560} height={420} />
-          <span class="pf-badge">PLAYER 1</span>
-          <div class="pf-overlay"><b>{SITE.name}</b><span class="hud">{SITE.alias} ── {SITE.title}</span></div>
-        </div>
-        <dl class="pf-stats">
-          <div><dt>作品</dt><dd><b data-count={s.works}>{s.works}</b></dd></div>
-          <div><dt>受賞</dt><dd><b data-count={s.awards}>{s.awards}</b></dd></div>
-          <div><dt>決勝進出</dt><dd><b data-count={s.finalist}>{s.finalist}</b></dd></div>
-          <div><dt>出場イベント</dt><dd><b data-count={s.entered}>{s.entered}</b></dd></div>
-        </dl>
-        <p class="pf-foot hud">SINCE {firstYear} ── FOUNDER OF KITBUCKET</p>
+<Base home>
+  <section class="hero">
+    <div class="wrap hero-in">
+      <h1><span class="hero-name">{SITE.name.replace(' ', '')}</span><span class="hero-en">{SITE.nameEn}</span></h1>
+      <div class="hero-copy">
+        <p class="hero-job">{SITE.headline.split('\n').map((l) => <span>{l}</span>)}</p>
+        <p>{SITE.tagline}ハッカソンや展示会などに{s.entered}回出て、<a href="/records/">{s.awards}の賞</a>を受けました。</p>
+        <p class="hero-social">{SITE.social.map((x) => <a href={x.url} rel="me noopener" target="_blank">{x.label}</a>)}</p>
       </div>
-    </aside>
+      <Image class="hero-me" src={me} alt={`${SITE.name}の写真`} width={730} loading="eager" fetchpriority="high" />
+    </div>
+    <Shelf works={shelfWorks()} label="主な作品" />
   </section>
 
-  <section class="works section reveal" id="works" aria-labelledby="works-h">
-    <div class="stage"><span class="stage-no">01</span><span class="stage-code">QUEST LOG</span><h2 id="works-h">作品</h2></div>
+  <Strengths />
+  <Skills />
+
+  <section class="wrap works" id="works" aria-labelledby="works-h">
+    <h2 id="works-h">作ったもの</h2>
     <Filter
       primary="field"
       axes={['role', 'context', 'status']}
@@ -55,23 +43,11 @@ const firstYear = Math.min(...[...works.map((w) => w.data.period.start), ...getR
       total={works.length}
       sort={[{ value: 'featured', label: 'おすすめ順' }, { value: 'newest', label: '新しい順' }, { value: 'awards', label: '受賞の多い順' }, { value: 'oldest', label: '古い順' }]}
     />
-    <noscript><p class="muted">JavaScript が無効のため絞り込みは使えませんが、全件が以下に並んでいます。分野ごとの固定ページは <a href="/works/by/field/game/">こちら</a>。</p></noscript>
+    <noscript><p>JavaScript が無効のため絞り込みは使えませんが、全件が以下に並んでいます。分野ごとの固定ページは <a href="/works/by/field/game/">こちら</a>。</p></noscript>
     <WorkList works={works} sortable />
     <div class="empty" id="result-empty" hidden>
-      <p class="hud">NO RESULT</p>
       <p>この条件に合う作品はありません。</p>
       <a class="btn" href="?" id="result-reset">条件を解除して全件を見る</a>
     </div>
   </section>
-
-  <script>
-    // 数字をカウントアップ（動きを抑える設定なら最初から確定値）
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      for (const el of document.querySelectorAll<HTMLElement>('[data-count]')) {
-        const to = Number(el.dataset.count); const t0 = performance.now(); const dur = 900;
-        const tick = (t: number) => { const p = Math.min(1, (t - t0) / dur); el.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(tick); };
-        requestAnimationFrame(tick);
-      }
-    }
-  </script>
 </Base>
