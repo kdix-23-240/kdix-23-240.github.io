@@ -1,0 +1,25 @@
+{
+  "name": "portfolio",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kdix-23-240/kdix-23-240.github.io.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kdix-23-240/kdix-23-240.github.io/issues"
+  },
+  "homepage": "https://github.com/kdix-23-240/kdix-23-240.github.io#readme",
+  "dependencies": {
+    "astro": "^7.5.4",
+    "sharp": "^0.35.6",
+    "yaml": "^2.9.1"
+  },
+  "private": true,
+  "type": "module"
+}

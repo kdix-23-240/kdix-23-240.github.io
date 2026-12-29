@@ -1,0 +1,40 @@
+# 分類の語彙はここだけで管理する。作品・実績はキーで参照する。
+# ルール: 1作品しか使わない値は作らない（tech タグに落とす）。各軸 8 個以内。
+field:        # 何を作ったか
+  - { key: game,         label: ゲーム }
+  - { key: web,          label: Web }
+  - { key: hardware,     label: ハードウェア・組み込み }
+  - { key: installation, label: 体験型・展示 }
+  - { key: cg,           label: 3DCG・モデル }
+  - { key: research,     label: 研究 }
+role:         # 自分は何をしたか
+  - { key: planner,  label: 企画 }
+  - { key: director, label: ディレクション・マネジメント }
+  - { key: client,   label: ゲームクライアント }
+  - { key: frontend, label: Webフロント }
+  - { key: backend,  label: サーバー・インフラ }
+  - { key: hardware, label: ハードウェア }
+  - { key: modeler,  label: モデリング }
+context:      # どの場で作ったか
+  - { key: hackathon,  label: ハッカソン }
+  - { key: exhibition, label: 展示・コンペ }
+  - { key: lab,        label: 研究室 }
+  - { key: club,       label: 団体活動 }
+  - { key: personal,   label: 個人 }
+  - { key: work,       label: 業務・インターン }
+status:
+  - { key: playable, label: 公開中（遊べる） }
+  - { key: released, label: 公開済み }
+  - { key: wip,      label: 開発中 }
+  - { key: archived, label: 終了 }
+kind:         # 実績の種別
+  - { key: hackathon,  label: ハッカソン }
+  - { key: exhibition, label: 展示 }
+  - { key: contest,    label: コンテスト }
+  - { key: work,       label: 業務・インターン }
+  - { key: talk,       label: 登壇 }
+  - { key: organize,   label: 主催・運営 }
+result:
+  - { key: award,    label: 受賞 }
+  - { key: finalist, label: 決勝・入選 }
+  - { key: entry,    label: 出場 }

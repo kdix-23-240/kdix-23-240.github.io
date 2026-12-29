@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import Filter from '../components/Filter.astro';
+import WorksTable from '../components/WorksTable.astro';
+import { getWorks, stats, SITE } from '../lib/data';
+const works = getWorks();
+const s = stats();
+---
+<Base>
+  <h1>{SITE.name} <small class="muted">{SITE.nameEn}</small></h1>
+  <p>{SITE.tagline}</p>
+  <ul class="stats" aria-label="概要">
+    <li><b>{s.works}</b> 作品</li>
+    <li><b>{s.awards}</b> 受賞 <small class="muted">（決勝進出 {s.finalist}）</small></li>
+    <li><b>{s.entered}</b> 出場イベント</li>
+    <li><a href="/records/">実績の時系列を見る →</a></li>
+  </ul>
+  <ul class="inline-list">
+    {SITE.social.map((x) => <li><a href={x.url} target="_blank" rel="me noopener">{x.label}</a></li>)}
+  </ul>
+
+  <h2 id="works">作品一覧</h2>
+  <Filter axes={['field', 'role', 'context', 'status']} />
+  <noscript><p class="muted">JavaScript が無効のため絞り込みは使えませんが、全件が以下に並んでいます。</p></noscript>
+  <WorksTable works={works} filterable />
+</Base>

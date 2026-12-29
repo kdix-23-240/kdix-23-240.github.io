@@ -1,0 +1,41 @@
+---
+import Base from '../layouts/Base.astro';
+import Filter from '../components/Filter.astro';
+import { getRecords, getWorks, stats, label, fmtYM } from '../lib/data';
+const recs = getRecords();
+const s = stats();
+const titleOf = new Map(getWorks().map((w) => [w.id, w.data.title]));
+const years = [...new Set(recs.map((r) => r.data.date.slice(0, 4)))].sort().reverse().map((y) => ({ key: y, label: `${y}年` }));
+---
+<Base title="実績" description={`出場 ${s.entered} 回・受賞 ${s.awards} 件の時系列`}>
+  <h1>実績 <small class="muted">時系列（新しい順）</small></h1>
+  <ul class="stats" aria-label="集計">
+    <li><b>{s.entered}</b> 出場イベント</li>
+    <li><b>{s.awards}</b> 受賞</li>
+    <li><b>{s.finalist}</b> 決勝進出</li>
+  </ul>
+  <Filter axes={['kind', 'result']} extra={[{ name: 'year', label: '年', options: years }]} />
+  <table data-filterable>
+    <thead><tr><th scope="col">日付</th><th scope="col">イベント</th><th scope="col">種別</th><th scope="col">結果</th><th scope="col">作品</th></tr></thead>
+    <tbody>
+      {recs.map((r) => (
+        <tr
+          data-kind={r.data.kind}
+          data-result={r.data.result ?? ''}
+          data-year={r.data.date.slice(0, 4)}
+          data-text={[r.data.event, r.data.title, r.data.work ? titleOf.get(r.data.work) : ''].join(' ')}
+        >
+          <td class="nowrap">{fmtYM(r.data.date)}</td>
+          <td>{r.data.event}</td>
+          <td class="nowrap">{label('kind', r.data.kind)}</td>
+          <td>
+            {r.data.tier === 'national' && <span class="badge badge-strong">全国</span>}
+            {r.data.result && <span class="badge">{label('result', r.data.result)}{r.data.count > 1 ? ` ×${r.data.count}` : ''}</span>}
+            {r.data.title}
+          </td>
+          <td>{r.data.work ? <a href={`/works/${r.data.work}/`}>{titleOf.get(r.data.work)}</a> : <span class="muted">—</span>}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</Base>

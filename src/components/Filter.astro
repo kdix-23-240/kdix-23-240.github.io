@@ -1,0 +1,84 @@
+---
+/**
+ * 絞り込みフォーム。JS 無しでは何もしない（全件表示のまま）。
+ * JS 有りなら、同じ軸内は OR、軸をまたぐと AND で表の行を隠し、状態を URL クエリに同期する。
+ * 対象の表: <table data-filterable> の <tbody> 内 <tr>。各行は data-<軸名>="a b c" と data-text を持つ。
+ */
+import { AXIS_LABEL, values, type Axis } from '../lib/data';
+interface Props { axes: Axis[]; search?: boolean; extra?: { name: string; label: string; options: { key: string; label: string }[] }[] }
+const { axes, search = true, extra = [] } = Astro.props;
+const groups = [
+  ...axes.map((a) => ({ name: a, label: AXIS_LABEL[a], options: values(a) })),
+  ...extra,
+];
+---
+<form class="filter" id="filter" data-filter hidden>
+  {groups.map((g) => (
+    <fieldset>
+      <legend>{g.label}</legend>
+      <div class="opts">
+        {g.options.map((o) => (
+          <label><input type="checkbox" name={g.name} value={o.key} /> {o.label}</label>
+        ))}
+      </div>
+    </fieldset>
+  ))}
+  {search && (
+    <fieldset>
+      <legend><label for="q">テキスト検索</label></legend>
+      <input type="search" id="q" name="q" placeholder="作品名・技術・賞名など" />
+    </fieldset>
+  )}
+  <div class="status">
+    <output aria-live="polite" id="filter-count"></output>
+    <a href="?" id="filter-reset">絞り込みを解除</a>
+  </div>
+</form>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('form[data-filter]');
+  const table = document.querySelector<HTMLTableElement>('table[data-filterable]');
+  if (form && table) {
+    form.hidden = false;
+    const rows = [...table.tBodies[0].rows];
+    const out = form.querySelector<HTMLOutputElement>('#filter-count')!;
+    const reset = form.querySelector<HTMLAnchorElement>('#filter-reset')!;
+    const boxes = [...form.querySelectorAll<HTMLInputElement>('input[type=checkbox]')];
+    const q = form.querySelector<HTMLInputElement>('input[name=q]');
+    const axes = [...new Set(boxes.map((b) => b.name))];
+
+    const selected = () => Object.fromEntries(axes.map((a) => [a, boxes.filter((b) => b.name === a && b.checked).map((b) => b.value)]));
+
+    function apply(push = true) {
+      const sel = selected();
+      const text = (q?.value ?? '').trim().toLowerCase();
+      let shown = 0;
+      for (const row of rows) {
+        const ok = axes.every((a) => {
+          const want = sel[a];
+          if (!want.length) return true;
+          const have = (row.dataset[a] ?? '').split(' ');
+          return want.some((w) => have.includes(w));
+        }) && (!text || (row.dataset.text ?? '').toLowerCase().includes(text));
+        row.hidden = !ok;
+        if (ok) shown++;
+      }
+      out.textContent = shown === rows.length ? `全 ${rows.length} 件` : `${shown} / ${rows.length} 件`;
+      const params = new URLSearchParams();
+      for (const a of axes) if (sel[a].length) params.set(a, sel[a].join(','));
+      if (text) params.set('q', text);
+      const qs = params.toString();
+      if (push) history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+    }
+
+    // URL → フォーム（共有されたリンクで開いたとき）
+    const params = new URLSearchParams(location.search);
+    for (const b of boxes) b.checked = (params.get(b.name) ?? '').split(',').includes(b.value);
+    if (q) q.value = params.get('q') ?? '';
+
+    form.addEventListener('input', () => apply());
+    form.addEventListener('submit', (e) => { e.preventDefault(); apply(); });
+    reset.addEventListener('click', (e) => { e.preventDefault(); form.reset(); apply(); });
+    apply(false);
+  }
+</script>

@@ -1,0 +1,47 @@
+---
+import '../styles/base.css';
+import { SITE } from '../lib/data';
+interface Props { title?: string; description?: string }
+const { title, description = SITE.tagline } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} / ${SITE.nameEn}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const path = Astro.url.pathname;
+const current = (p: string) => (p === '/' ? path === '/' : path.startsWith(p)) ? 'page' : undefined;
+---
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={canonical} />
+</head>
+<body>
+  <a class="skip" href="#main">本文へ</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a href="/" aria-current={current('/')}><strong>{SITE.name}</strong></a>
+      <nav aria-label="サイト内">
+        <a href="/" aria-current={current('/')}>作品</a>
+        <a href="/records/" aria-current={current('/records')}>実績</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <slot />
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <ul class="inline-list">
+        {SITE.social.map((s) => <li><a href={s.url} rel="me noopener" target="_blank">{s.label}</a></li>)}
+        <li><a href="/2026/">2026年版（旧ポートフォリオ）</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>

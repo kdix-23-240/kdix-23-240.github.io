@@ -1,0 +1,30 @@
+# 実績の正本。出場・受賞・活動はすべてここに書く。作品ページと集計はここから生成される。
+# result: award（受賞） / finalist（決勝・入選） / entry（出場のみ）。count は同一イベントでの受賞数。
+- { date: 2024-09, event: 第一回58ハッカソン, kind: hackathon, result: entry }
+- { date: 2024-10, event: JPHACKS2024 Hack Day, kind: hackathon, result: entry }
+
+- { date: 2025-02, event: KC3Hack2025, kind: hackathon, result: award, title: デザイン賞, work: kanscream }
+- { date: 2025-04, event: 技育博2025 vol.1, kind: exhibition, result: award, title: 株式会社ゆめみ賞, work: kanscream }
+- { date: 2025-05, event: 第三回58ハッカソン, kind: hackathon, result: award, title: 株式会社GONENGO賞・株式会社スタディスト賞, count: 2, work: kami }
+- { date: 2025-05, event: 正福寺での一般公開, kind: exhibition, title: 初の一般公開作品, work: ema }
+- { date: 2025-07, event: 技育博2025 vol.3, kind: exhibition, result: award, title: 株式会社WingArc1st賞, work: gricon }
+- { date: 2025-08, event: テックシーカー2025, kind: hackathon, result: award, title: TEQS賞, work: eiinmado }
+- { date: 2025-08, event: LINEヤフー MixLeap, kind: hackathon, result: award, title: 特別賞, work: yubisoccer }
+- { date: 2025-08, event: サイバーエージェント プロトスプリントリーグ, kind: hackathon, result: entry }
+- { date: 2025-09, event: XRハッカソン, kind: hackathon, result: entry }
+- { date: 2025-09, event: SPAJAM2025, kind: hackathon, result: entry }
+- { date: 2025-09, event: 第四回58ハッカソン, kind: hackathon, result: award, title: 株式会社スーパーハムスター！賞, work: streamerio }
+- { date: 2025-10, event: JPHACKS2025 Hack Day, kind: hackathon, result: award, title: Audience Award, work: yubisoccer }
+- { date: 2025-11, event: JPHACKS2025 Award Day, kind: hackathon, result: award, title: 審査員特別賞・Innovator認定, count: 2, tier: national, work: yubisoccer }
+- { date: 2025-11, event: 第五回58ハッカソン, kind: hackathon, result: entry }
+- { date: 2025-11, event: 技育展2025, kind: contest, result: finalist, title: 決勝大会進出, tier: national, work: streamerio }
+- { date: 2025-12, event: CAPCOM GAME COMPETITION, kind: contest, result: entry, work: magrat }
+- { date: 2025-12, event: 技育博2025 vol.5, kind: exhibition, result: award, title: 株式会社サイバーエージェント賞, work: yubisoccer }
+- { date: 2025-12, event: KYOTO PLATEAU HACK 2025, kind: hackathon, result: award, title: 個人賞 }
+
+- { date: 2026-02, event: KC3Hack2026, kind: hackathon, result: award, title: 合同会社DMM.com賞, work: talkscope }
+- { date: 2026-05, event: 技育博2026 vol.1, kind: exhibition, result: award, title: 株式会社HumanWorksIntelligence賞, work: talkscope }
+
+# TODO: 日付が旧サイトに無かったため未登録。分かったら追加する。
+# - { date: ????-??, event: 株式会社ミラティブ 就業型インターン, kind: work, title: Unityエンジニア（1ヶ月） }
+# - { date: ????-??, event: kitbucket 設立, kind: organize, title: 学内ゲーム制作団体を創設 }
