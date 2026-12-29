@@ -1,84 +1,152 @@
 ---
 /**
- * 絞り込みフォーム。JS 無しでは何もしない（全件表示のまま）。
- * JS 有りなら、同じ軸内は OR、軸をまたぐと AND で表の行を隠し、状態を URL クエリに同期する。
- * 対象: [data-filterable] 直下の行（table なら tbody>tr、ul なら li）。各行は data-<軸名>="a b c" と data-text を持つ。
+ * 絞り込み・並び替え・表示切替をまとめて動かすコンポーネント。
+ * - 対象行: [data-row]。各行は data-<軸名>="a b" と data-text を持つ。並び替え用に data-sort-* を持つ。
+ * - グループ: [data-group] は中の行が全部隠れたら一緒に隠す（実績の年セクション用）。
+ * - JS なしでは全件表示のまま。同じ軸内は OR、軸をまたぐと AND。状態は URL クエリに同期。
  */
 import { AXIS_LABEL, values, type Axis } from '../lib/data';
-interface Props { axes: Axis[]; search?: boolean; extra?: { name: string; label: string; options: { key: string; label: string }[] }[] }
-const { axes, search = true, extra = [] } = Astro.props;
-const groups = [
-  ...axes.map((a) => ({ name: a, label: AXIS_LABEL[a], options: values(a) })),
+interface Group { name: string; label: string; options: { key: string; label: string; count?: number }[] }
+interface Props { axes: Axis[]; counts?: Record<string, Record<string, number>>; extra?: Group[]; search?: boolean; bar?: boolean }
+const { axes, counts = {}, extra = [], search = true, bar = false } = Astro.props;
+const groups: Group[] = [
+  ...axes.map((a) => ({ name: a, label: AXIS_LABEL[a], options: values(a).map((v) => ({ ...v, count: counts[a]?.[v.key] })) })),
   ...extra,
 ];
 ---
-<form class="filter" id="filter" data-filter hidden>
+<form class:list={['filter', { 'filter--bar': bar }]} id="filter" data-filter hidden>
+  <div class="filter-head">
+    <h2>絞り込み</h2>
+    <a href="?" id="filter-reset">すべて解除</a>
+  </div>
+  {search && (
+    <fieldset>
+      <legend><label for="q">キーワード</label></legend>
+      <input type="search" id="q" name="q" placeholder="作品名・技術・賞名…" autocomplete="off" />
+    </fieldset>
+  )}
   {groups.map((g) => (
     <fieldset>
       <legend>{g.label}</legend>
       <div class="opts">
-        {g.options.map((o) => (
-          <label><input type="checkbox" name={g.name} value={o.key} /> {o.label}</label>
+        {g.options.filter((o) => o.count === undefined || o.count > 0).map((o) => (
+          <label><input type="checkbox" name={g.name} value={o.key} data-label={`${g.label}: ${o.label}`} />{o.label}{o.count !== undefined && <span class="n">{o.count}</span>}</label>
         ))}
       </div>
     </fieldset>
   ))}
-  {search && (
-    <fieldset>
-      <legend><label for="q">テキスト検索</label></legend>
-      <input type="search" id="q" name="q" placeholder="作品名・技術・賞名など" />
-    </fieldset>
-  )}
-  <div class="status">
-    <output aria-live="polite" id="filter-count"></output>
-    <a href="?" id="filter-reset">絞り込みを解除</a>
-  </div>
 </form>
 
 <script>
   const form = document.querySelector<HTMLFormElement>('form[data-filter]');
-  const table = document.querySelector<HTMLElement>('[data-filterable]');
-  if (form && table) {
+  if (form) {
     form.hidden = false;
-    const rows = [...table.querySelectorAll<HTMLElement>(table.tagName === 'TABLE' ? 'tbody > tr' : ':scope > li')];
-    const out = form.querySelector<HTMLOutputElement>('#filter-count')!;
-    const reset = form.querySelector<HTMLAnchorElement>('#filter-reset')!;
+    const rows = [...document.querySelectorAll<HTMLElement>('[data-row]')];
+    const groupsEl = [...document.querySelectorAll<HTMLElement>('[data-group]')];
+    const list = document.querySelector<HTMLElement>('[data-sortable]');
+    const out = document.querySelector<HTMLOutputElement>('#result-count');
+    const empty = document.querySelector<HTMLElement>('#result-empty');
+    const active = document.querySelector<HTMLElement>('#active-filters');
+    const sortSel = document.querySelector<HTMLSelectElement>('select[name=sort]');
+    const viewBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-view]')];
+    const toggle = document.querySelector<HTMLButtonElement>('[data-toggle-filters]');
+    const browse = document.querySelector<HTMLElement>('.browse');
     const boxes = [...form.querySelectorAll<HTMLInputElement>('input[type=checkbox]')];
     const q = form.querySelector<HTMLInputElement>('input[name=q]');
     const axes = [...new Set(boxes.map((b) => b.name))];
+    const defaultSort = sortSel?.value ?? '';
 
     const selected = () => Object.fromEntries(axes.map((a) => [a, boxes.filter((b) => b.name === a && b.checked).map((b) => b.value)]));
 
+    function sortRows() {
+      if (!list || !sortSel) return;
+      const key = sortSel.value;
+      const num = (el: HTMLElement, k: string) => Number(el.dataset[k] ?? 0);
+      const str = (el: HTMLElement, k: string) => el.dataset[k] ?? '';
+      const items = [...list.querySelectorAll<HTMLElement>(':scope > [data-row]')];
+      items.sort((a, b) => {
+        if (key === 'newest') return str(b, 'sortDate').localeCompare(str(a, 'sortDate')) || num(b, 'sortFeatured') - num(a, 'sortFeatured');
+        if (key === 'oldest') return str(a, 'sortDate').localeCompare(str(b, 'sortDate'));
+        if (key === 'awards') return num(b, 'sortAwards') - num(a, 'sortAwards') || num(b, 'sortFeatured') - num(a, 'sortFeatured') || str(b, 'sortDate').localeCompare(str(a, 'sortDate'));
+        return num(b, 'sortFeatured') - num(a, 'sortFeatured') || str(b, 'sortDate').localeCompare(str(a, 'sortDate'));
+      });
+      items.forEach((el) => list.appendChild(el));
+    }
+
+    function renderActive(sel: Record<string, string[]>, text: string) {
+      if (!active) return;
+      active.innerHTML = '';
+      const add = (label: string, onRemove: () => void) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.innerHTML = `${label}<span class="x" aria-hidden="true">×</span>`;
+        b.setAttribute('aria-label', `${label} を解除`);
+        b.addEventListener('click', () => { onRemove(); apply(); });
+        active.appendChild(b);
+      };
+      for (const b of boxes) if (b.checked) add(b.dataset.label ?? b.value, () => { b.checked = false; });
+      if (text && q) add(`“${text}”`, () => { q.value = ''; });
+    }
+
     function apply(push = true) {
       const sel = selected();
-      const text = (q?.value ?? '').trim().toLowerCase();
+      const text = (q?.value ?? '').trim();
+      const lower = text.toLowerCase();
       let shown = 0;
       for (const row of rows) {
-        const ok = axes.every((a) => {
-          const want = sel[a];
-          if (!want.length) return true;
-          const have = (row.dataset[a] ?? '').split(' ');
-          return want.some((w) => have.includes(w));
-        }) && (!text || (row.dataset.text ?? '').toLowerCase().includes(text));
+        const ok = axes.every((a) => !sel[a].length || sel[a].some((w) => (row.dataset[a] ?? '').split(' ').includes(w)))
+          && (!lower || (row.dataset.text ?? '').toLowerCase().includes(lower));
         row.hidden = !ok;
         if (ok) shown++;
       }
-      out.textContent = shown === rows.length ? `全 ${rows.length} 件` : `${shown} / ${rows.length} 件`;
-      const params = new URLSearchParams();
-      for (const a of axes) if (sel[a].length) params.set(a, sel[a].join(','));
-      if (text) params.set('q', text);
-      const qs = params.toString();
-      if (push) history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+      for (const g of groupsEl) g.hidden = ![...g.querySelectorAll<HTMLElement>('[data-row]')].some((r) => !r.hidden);
+      if (out) out.textContent = shown === rows.length ? `全 ${rows.length} 件` : `${shown} / ${rows.length} 件`;
+      if (empty) empty.hidden = shown > 0;
+      renderActive(sel, text);
+      sortRows();
+      const n = boxes.filter((b) => b.checked).length + (text ? 1 : 0);
+      if (toggle) toggle.querySelector('.n')!.textContent = n ? `(${n})` : '';
+      if (push) {
+        const params = new URLSearchParams();
+        for (const a of axes) if (sel[a].length) params.set(a, sel[a].join(','));
+        if (text) params.set('q', text);
+        if (sortSel && sortSel.value !== defaultSort) params.set('sort', sortSel.value);
+        const qs = params.toString();
+        try { history.replaceState(null, '', qs ? `?${qs}` : location.pathname); } catch {}
+      }
     }
 
     // URL → フォーム（共有されたリンクで開いたとき）
     const params = new URLSearchParams(location.search);
     for (const b of boxes) b.checked = (params.get(b.name) ?? '').split(',').includes(b.value);
     if (q) q.value = params.get('q') ?? '';
+    if (sortSel && params.get('sort')) sortSel.value = params.get('sort')!;
 
     form.addEventListener('input', () => apply());
     form.addEventListener('submit', (e) => { e.preventDefault(); apply(); });
-    reset.addEventListener('click', (e) => { e.preventDefault(); form.reset(); apply(); });
+    document.querySelector('#filter-reset')?.addEventListener('click', (e) => { e.preventDefault(); form.reset(); boxes.forEach((b) => (b.checked = false)); if (q) q.value = ''; apply(); });
+    document.querySelector('#result-reset')?.addEventListener('click', (e) => { e.preventDefault(); form.reset(); boxes.forEach((b) => (b.checked = false)); if (q) q.value = ''; apply(); });
+    sortSel?.addEventListener('change', () => apply());
+
+    // 表示切替（リスト / グリッド）。好みは端末内に保存。
+    if (list && viewBtns.length) {
+      const setView = (v: string, save = true) => {
+        list.classList.toggle('is-grid', v === 'grid');
+        viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
+        if (save) try { localStorage.setItem('works-view', v); } catch {}
+      };
+      let saved = 'list';
+      try { saved = localStorage.getItem('works-view') ?? 'list'; } catch {}
+      setView(saved, false);
+      viewBtns.forEach((b) => b.addEventListener('click', () => setView(b.dataset.view!)));
+    }
+
+    // スマホ: 絞り込みパネルの開閉
+    toggle?.addEventListener('click', () => {
+      const open = browse?.classList.toggle('is-open');
+      toggle.setAttribute('aria-expanded', String(!!open));
+    });
+
     apply(false);
   }
 </script>

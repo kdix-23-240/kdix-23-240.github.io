@@ -6,7 +6,7 @@ const { title, description = SITE.tagline } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} / ${SITE.nameEn}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname;
-const current = (p: string) => (p === '/' ? path === '/' : path.startsWith(p)) ? 'page' : undefined;
+const current = (p: string) => ((p === '/' ? !path.startsWith('/records') : path.startsWith(p)) ? 'page' : undefined);
 ---
 <!DOCTYPE html>
 <html lang="ja">
@@ -25,10 +25,11 @@ const current = (p: string) => (p === '/' ? path === '/' : path.startsWith(p)) ?
   <a class="skip" href="#main">本文へ</a>
   <header class="site-header">
     <div class="wrap">
-      <a href="/" aria-current={current('/')}><strong>{SITE.name}</strong></a>
+      <a class="brand" href="/">{SITE.name}<small>{SITE.nameEn}</small></a>
       <nav aria-label="サイト内">
         <a href="/" aria-current={current('/')}>作品</a>
         <a href="/records/" aria-current={current('/records')}>実績</a>
+        <a href={SITE.social[0].url} target="_blank" rel="me noopener">GitHub ↗</a>
       </nav>
     </div>
   </header>
@@ -37,10 +38,9 @@ const current = (p: string) => (p === '/' ? path === '/' : path.startsWith(p)) ?
   </main>
   <footer class="site-footer">
     <div class="wrap">
-      <ul class="inline-list">
-        {SITE.social.map((s) => <li><a href={s.url} rel="me noopener" target="_blank">{s.label}</a></li>)}
-        <li><a href="/2026/">2026年版（旧ポートフォリオ）</a></li>
-      </ul>
+      <span>© {SITE.name}</span>
+      {SITE.social.map((s) => <a href={s.url} rel="me noopener" target="_blank">{s.label} ↗</a>)}
+      <a href="/2026/">2026年版（旧ポートフォリオ）</a>
     </div>
   </footer>
 </body>

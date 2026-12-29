@@ -5,39 +5,62 @@ import { getRecords, getWorks, stats, label, fmtYM } from '../lib/data';
 const recs = getRecords();
 const s = stats();
 const titleOf = new Map(getWorks().map((w) => [w.id, w.data.title]));
-const years = [...new Set(recs.map((r) => r.data.date.slice(0, 4)))].sort().reverse().map((y) => ({ key: y, label: `${y}年` }));
+const years = [...new Set(recs.map((r) => r.data.date.slice(0, 4)))].sort().reverse();
+const byYear = years.map((y) => ({ y, items: recs.filter((r) => r.data.date.startsWith(y)) }));
+const count = (fn: (r: typeof recs[number]) => boolean) => recs.filter(fn).length;
+const counts = {
+  kind: Object.fromEntries(['hackathon', 'exhibition', 'contest', 'work', 'talk', 'organize'].map((k) => [k, count((r) => r.data.kind === k)])),
+  result: Object.fromEntries(['award', 'finalist', 'entry'].map((k) => [k, count((r) => r.data.result === k)])),
+};
 ---
 <Base title="実績" description={`出場 ${s.entered} 回・受賞 ${s.awards} 件の時系列`}>
   <section class="hero">
     <h1>実績<small class="muted">時系列（新しい順）</small></h1>
-    <ul class="stats" aria-label="集計">
-      <li><b>{s.entered}</b>出場イベント</li>
-      <li><b>{s.awards}</b>受賞</li>
-      <li><b>{s.finalist}</b>決勝進出</li>
-    </ul>
+    <div class="hero-row">
+      <ul class="stats" aria-label="集計">
+        <li><b>{s.entered}</b>出場イベント</li>
+        <li><b>{s.awards}</b>受賞</li>
+        <li><b>{s.finalist}</b>決勝進出</li>
+      </ul>
+    </div>
   </section>
-  <Filter axes={['kind', 'result']} extra={[{ name: 'year', label: '年', options: years }]} />
-  <div class="table-wrap"><table data-filterable>
-    <thead><tr><th scope="col">日付</th><th scope="col">イベント</th><th scope="col">種別</th><th scope="col">結果</th><th scope="col">作品</th></tr></thead>
-    <tbody>
-      {recs.map((r) => (
-        <tr
-          data-kind={r.data.kind}
-          data-result={r.data.result ?? ''}
-          data-year={r.data.date.slice(0, 4)}
-          data-text={[r.data.event, r.data.title, r.data.work ? titleOf.get(r.data.work) : ''].join(' ')}
-        >
-          <td class="nowrap">{fmtYM(r.data.date)}</td>
-          <td>{r.data.event}</td>
-          <td class="nowrap">{label('kind', r.data.kind)}</td>
-          <td>
-            {r.data.tier === 'national' && <span class="badge badge-national">全国規模</span>}
-            {r.data.result && <span class={`badge badge-${r.data.result}`}>{label('result', r.data.result)}{r.data.count > 1 ? ` ×${r.data.count}` : ''}</span>}
-            {r.data.title}
-          </td>
-          <td>{r.data.work ? <a href={`/works/${r.data.work}/`}>{titleOf.get(r.data.work)}</a> : <span class="muted">—</span>}</td>
-        </tr>
-      ))}
-    </tbody>
-  </table></div>
+
+  <Filter axes={['kind', 'result']} counts={counts} bar extra={[{ name: 'year', label: '年', options: years.map((y) => ({ key: y, label: `${y}年`, count: recs.filter((r) => r.data.date.startsWith(y)).length })) }]} />
+  <div class="toolbar">
+    <output id="result-count" aria-live="polite">全 {recs.length} 件</output>
+  </div>
+  <ul class="active-filters" id="active-filters" aria-label="選択中の条件"></ul>
+
+  {byYear.map(({ y, items }) => (
+    <section class="year-group" data-group>
+      <div class="year-head"><h2>{y}</h2><span class="muted">{items.length} 件 · 受賞 {items.filter((r) => r.data.result === 'award').reduce((n, r) => n + r.data.count, 0)}</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">日付</th><th scope="col">イベント</th><th scope="col">種別</th><th scope="col">結果</th><th scope="col">作品</th></tr></thead>
+          <tbody>
+            {items.map((r) => (
+              <tr
+                data-row
+                data-kind={r.data.kind}
+                data-result={r.data.result ?? ''}
+                data-year={r.data.date.slice(0, 4)}
+                data-text={[r.data.event, r.data.title, r.data.work ? titleOf.get(r.data.work) : ''].join(' ')}
+              >
+                <td class="nowrap"><time datetime={r.data.date}>{fmtYM(r.data.date)}</time></td>
+                <td>{r.data.event}</td>
+                <td class="nowrap">{label('kind', r.data.kind)}</td>
+                <td><div class="result-cell">
+                  {r.data.tier === 'national' && <span class="badge badge-national">全国規模</span>}
+                  {r.data.result && <span class={`badge badge-${r.data.result}`}>{label('result', r.data.result)}{r.data.count > 1 ? ` ×${r.data.count}` : ''}</span>}
+                  {r.data.title && <b>{r.data.title}</b>}
+                </div></td>
+                <td>{r.data.work ? <a href={`/works/${r.data.work}/`}>{titleOf.get(r.data.work)}</a> : <span class="muted">—</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  ))}
+  <div class="empty" id="result-empty" hidden><p>条件に合う実績がありません。</p><a class="btn" href="?" id="result-reset">絞り込みを解除</a></div>
 </Base>

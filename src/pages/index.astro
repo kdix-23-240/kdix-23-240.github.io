@@ -2,28 +2,60 @@
 import Base from '../layouts/Base.astro';
 import Filter from '../components/Filter.astro';
 import WorkList from '../components/WorkList.astro';
-import { getWorks, stats, SITE } from '../lib/data';
+import { getWorks, stats, values, SITE, type Axis } from '../lib/data';
 const works = getWorks();
 const s = stats();
+const axes: Axis[] = ['field', 'role', 'context', 'status'];
+const counts: Record<string, Record<string, number>> = {};
+for (const a of axes) {
+  counts[a] = {};
+  for (const v of values(a)) counts[a][v.key] = works.filter((w) => { const x = w.data[a as 'field' | 'role' | 'context' | 'status']; return Array.isArray(x) ? x.includes(v.key) : x === v.key; }).length;
+}
 ---
 <Base>
   <section class="hero">
     <h1>{SITE.name}<small class="muted">{SITE.nameEn}</small></h1>
     <p class="lede">{SITE.tagline}</p>
-    <ul class="stats" aria-label="概要">
-      <li><b>{s.works}</b>作品</li>
-      <li><b>{s.awards}</b>受賞</li>
-      <li><b>{s.finalist}</b>決勝進出</li>
-      <li><b>{s.entered}</b>出場イベント</li>
-      <li class="link"><a href="/records/">実績の時系列 →</a></li>
-    </ul>
-    <ul class="inline-list">
-      {SITE.social.map((x) => <li><a href={x.url} target="_blank" rel="me noopener">{x.label} ↗</a></li>)}
-    </ul>
+    <div class="hero-row">
+      <ul class="stats" aria-label="概要">
+        <li><b>{s.works}</b>作品</li>
+        <li><b>{s.awards}</b>受賞</li>
+        <li><b>{s.finalist}</b>決勝進出</li>
+        <li><b>{s.entered}</b>出場イベント</li>
+        <li><a href="/records/">実績の時系列 →</a></li>
+      </ul>
+      <ul class="social">
+        {SITE.social.map((x) => <li><a href={x.url} target="_blank" rel="me noopener">{x.label} ↗</a></li>)}
+      </ul>
+    </div>
   </section>
 
-  <h2 id="works">作品一覧</h2>
-  <Filter axes={['field', 'role', 'context', 'status']} />
-  <noscript><p class="muted">JavaScript が無効のため絞り込みは使えませんが、全件が以下に並んでいます。</p></noscript>
-  <WorkList works={works} filterable />
+  <div class="browse" id="works">
+    <Filter axes={axes} counts={counts} />
+    <div class="results">
+      <div class="toolbar">
+        <button type="button" class="btn btn-filter" data-toggle-filters aria-expanded="false" aria-controls="filter">絞り込み <span class="n"></span></button>
+        <output id="result-count" aria-live="polite">全 {works.length} 件</output>
+        <span class="spacer"></span>
+        <label class="visually-hidden" for="sort">並び替え</label>
+        <select id="sort" name="sort">
+          <option value="featured">おすすめ順</option>
+          <option value="newest">新しい順</option>
+          <option value="oldest">古い順</option>
+          <option value="awards">実績の多い順</option>
+        </select>
+        <div class="seg" role="group" aria-label="表示形式">
+          <button type="button" data-view="list" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2h14v3H1zM1 6.5h14v3H1zM1 11h14v3H1z"/></svg>リスト</button>
+          <button type="button" data-view="grid" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>グリッド</button>
+        </div>
+      </div>
+      <ul class="active-filters" id="active-filters" aria-label="選択中の条件"></ul>
+      <noscript><p class="muted">JavaScript が無効のため絞り込みは使えませんが、全件が以下に並んでいます。</p></noscript>
+      <WorkList works={works} sortable />
+      <div class="empty" id="result-empty" hidden>
+        <p>条件に合う作品がありません。</p>
+        <a class="btn" href="?" id="result-reset">絞り込みを解除</a>
+      </div>
+    </div>
+  </div>
 </Base>

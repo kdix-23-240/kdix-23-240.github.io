@@ -3,4 +3,4 @@
 node_modules/
 dist/
 .astro/
-.mock/
+dist-preview/

@@ -1,46 +1,58 @@
 ---
 import { Image } from 'astro:assets';
 import { label, periodLabel, recordsForWork, awardSummary, LINK_LABEL, type Work } from '../lib/data';
-interface Props { works: Work[]; filterable?: boolean }
-const { works, filterable = false } = Astro.props;
-const rowText = (w: Work, awardTitles: string[]) => [w.data.title, w.data.summary, ...w.data.tech, ...awardTitles, w.id].join(' ');
+interface Props { works: Work[]; sortable?: boolean }
+const { works, sortable = false } = Astro.props;
+const rowText = (w: Work, awardTitles: string[]) => [w.data.title, w.data.summary, ...w.data.tech, ...awardTitles, w.id, ...w.data.field, ...w.data.role, w.data.context].join(' ');
 ---
-<ul class="work-list" data-filterable={filterable || undefined}>
+<ul class="work-list" id="work-list" data-sortable={sortable || undefined}>
   {works.map((w) => {
     const recs = recordsForWork(w.id);
     const { awards, finalist, national } = awardSummary(recs);
     const href = `/works/${w.id}/`;
     return (
       <li
+        data-row
         data-field={w.data.field.join(' ')}
         data-role={w.data.role.join(' ')}
         data-context={w.data.context}
         data-status={w.data.status}
         data-text={rowText(w, recs.map((r) => `${r.data.event} ${r.data.title ?? ''}`))}
+        data-sort-date={w.data.period.end ?? '9999-99'}
+        data-sort-featured={w.data.featured}
+        data-sort-awards={awards * 2 + finalist + (national ? 3 : 0)}
       >
         <article class="work">
           <a class="thumb" href={href} tabindex="-1" aria-hidden="true">
-            {w.data.cover ? <Image src={w.data.cover} alt="" width={400} height={225} /> : <div class="ph" />}
+            {w.data.cover ? <Image src={w.data.cover} alt="" width={440} height={248} /> : <div class="ph">NO IMAGE</div>}
           </a>
           <div class="main">
             <a class="title" href={href}>{w.data.title}</a>
             <p class="summary">{w.data.summary}</p>
-            <dl class="axes">
-              <dt>分野</dt><dd>{w.data.field.map((k) => <span class="chip">{label('field', k)}</span>)}</dd>
-              <dt>役割</dt><dd>{w.data.role.map((k) => <span class="chip">{label('role', k)}</span>)}</dd>
-              <dt>文脈</dt><dd><span class="chip">{label('context', w.data.context)}</span></dd>
-            </dl>
-            <p class="tech">{w.data.tech.join(' / ')}</p>
+            <p class="meta">
+              <span><span class="k">文脈</span><b>{label('context', w.data.context)}</b></span>
+              <span><span class="k">期間</span><b>{periodLabel(w)}</b></span>
+              <span><span class="k">チーム</span><b>{w.data.team.size === 1 ? 'ソロ' : `${w.data.team.size}名`}</b></span>
+              <span><span class="k">状態</span><b>{label('status', w.data.status)}</b></span>
+            </p>
+            <div class="chips">
+              {w.data.field.map((k) => <span class="chip chip-field">{label('field', k)}</span>)}
+              {w.data.role.map((k) => <span class="chip">{label('role', k)}</span>)}
+            </div>
+            <p class="tech">{w.data.tech.join(' · ')}</p>
           </div>
           <div class="side">
-            <div><span class="k">期間</span>{periodLabel(w)} <small class="muted">· {label('status', w.data.status)}</small></div>
-            <div><span class="k">チーム</span>{w.data.team.size === 1 ? '1名（ソロ）' : `${w.data.team.size}名`}</div>
+            <div class="period">
+              <span class="k">期間</span>{periodLabel(w)}
+            </div>
             <div>
               <span class="k">結果</span>
-              {national && <span class="badge badge-national">全国規模</span>}
-              {awards > 0 && <span class="badge badge-award">受賞 {awards}</span>}
-              {finalist > 0 && <span class="badge badge-finalist">決勝 {finalist}</span>}
-              {awards + finalist === 0 && <span class="muted">—</span>}
+              <div class="badges">
+                {national && <span class="badge badge-national">全国規模</span>}
+                {awards > 0 && <span class="badge badge-award">受賞 {awards}</span>}
+                {finalist > 0 && <span class="badge badge-finalist">決勝 {finalist}</span>}
+                {awards + finalist === 0 && <span class="muted">—</span>}
+              </div>
             </div>
             {w.data.links.length > 0 && (
               <div class="links">

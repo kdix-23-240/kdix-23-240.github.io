@@ -10,15 +10,17 @@ export async function getStaticPaths() {
 }
 const axis = Astro.params.axis as Axis;
 const value = Astro.params.value!;
-const works = getWorks().filter((w) => {
-  const v = w.data[axis as 'field' | 'role' | 'context' | 'status'];
-  return Array.isArray(v) ? v.includes(value) : v === value;
-});
-const others = values(axis).filter((v) => v.key !== value);
+const pick = (w: ReturnType<typeof getWorks>[number]) => w.data[axis as 'field' | 'role' | 'context' | 'status'];
+const works = getWorks().filter((w) => { const v = pick(w); return Array.isArray(v) ? v.includes(value) : v === value; });
+const others = values(axis).map((o) => ({ ...o, n: getWorks().filter((w) => { const v = pick(w); return Array.isArray(v) ? v.includes(o.key) : v === o.key; }).length })).filter((o) => o.n > 0);
 ---
 <Base title={`${AXIS_LABEL[axis]}: ${label(axis, value)}`} description={`${label(axis, value)} の作品 ${works.length} 件`}>
-  <p class="crumb"><a href="/">← 作品一覧</a></p>
-  <h1>{AXIS_LABEL[axis]}: {label(axis, value)} <small class="muted">{works.length} 件</small></h1>
-  <p class="muted">他の{AXIS_LABEL[axis]}: {others.map((o, i) => <>{i > 0 && ' / '}<a href={`/works/by/${axis}/${o.key}/`}>{o.label}</a></>)}</p>
-  {works.length ? <WorkList works={works} /> : <p>該当する作品はまだありません。</p>}
+  <p class="crumb"><a href="/">作品一覧</a> › {AXIS_LABEL[axis]}</p>
+  <section class="hero">
+    <h1>{label(axis, value)}<small class="muted">{AXIS_LABEL[axis]} · {works.length} 件</small></h1>
+    <ul class="stats" aria-label={`他の${AXIS_LABEL[axis]}`}>
+      {others.map((o) => <li>{o.key === value ? <b>{o.label}</b> : <a href={`/works/by/${axis}/${o.key}/`}>{o.label}</a>}<small class="muted">{o.n}</small></li>)}
+    </ul>
+  </section>
+  {works.length ? <WorkList works={works} /> : <div class="empty"><p>該当する作品はまだありません。</p></div>}
 </Base>

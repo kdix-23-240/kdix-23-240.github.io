@@ -5,66 +5,92 @@ import Base from '../../layouts/Base.astro';
 import { getWorks, label, periodLabel, recordsForWork, fmtYM, LINK_LABEL } from '../../lib/data';
 
 export async function getStaticPaths() {
-  return getWorks().map((w) => ({ params: { id: w.id }, props: { work: w } }));
+  const all = getWorks();
+  return all.map((w, i) => ({ params: { id: w.id }, props: { work: w, prev: all[i - 1] ?? null, next: all[i + 1] ?? null } }));
 }
-const { work: w } = Astro.props;
+const { work: w, prev, next } = Astro.props;
 const { Content } = await render(w);
 const recs = recordsForWork(w.id);
+const related = getWorks().filter((o) => o.id !== w.id && o.data.field.some((f) => w.data.field.includes(f))).slice(0, 4);
+const primary = w.data.links.find((l) => l.kind === 'play') ?? w.data.links[0];
 ---
 <Base title={w.data.title} description={w.data.summary}>
-  <p class="crumb"><a href="/">← 作品一覧</a></p>
-  <div class="detail-head">
-    <div>
+  <p class="crumb"><a href="/">作品一覧</a> › {w.data.title}</p>
+  <div class="detail">
+    <div class="detail-main">
       <h1>{w.data.title}</h1>
       <p class="lead">{w.data.summary}</p>
+      {w.data.links.length > 0 && (
+        <div class="actions">
+          {w.data.links.map((l) => (
+            <a class={`btn btn-lg${l === primary ? ' btn-primary' : ''}`} href={l.url} target="_blank" rel="noopener">
+              {LINK_LABEL[l.kind]}{l.label && l.label !== LINK_LABEL[l.kind] ? `（${l.label}）` : ''} ↗
+            </a>
+          ))}
+        </div>
+      )}
+      {w.data.cover && <Image class="cover" src={w.data.cover} alt={`${w.data.title} のタイトル画像`} width={1200} />}
 
-  {w.data.links.length > 0 && (
-    <ul class="inline-list" aria-label="リンク">
-      {w.data.links.map((l) => <li><a class={`btn${l.kind === 'play' ? ' btn-primary' : ''}`} href={l.url} target="_blank" rel="noopener">{LINK_LABEL[l.kind]}{l.label && l.label !== LINK_LABEL[l.kind] ? `（${l.label}）` : ''} ↗</a></li>)}
-    </ul>
-  )}
+      <section class="section">
+        <div class="prose"><Content /></div>
+      </section>
 
-  <dl class="facts">
-    <dt>期間</dt><dd>{periodLabel(w)}（{label('status', w.data.status)}）</dd>
-    <dt>分野</dt><dd class="inline-list">{w.data.field.map((k) => <a href={`/works/by/field/${k}/`}>{label('field', k)}</a>)}</dd>
-    <dt>役割</dt><dd class="inline-list">{w.data.role.map((k) => <a href={`/works/by/role/${k}/`}>{label('role', k)}</a>)}</dd>
-    <dt>文脈</dt><dd class="inline-list">{[w.data.context].map((k) => <a href={`/works/by/context/${k}/`}>{label('context', k)}</a>)}</dd>
-    <dt>チーム</dt><dd>{w.data.team.size}名{w.data.team.mine ? ` ／ 担当: ${w.data.team.mine}` : ''}</dd>
-    <dt>技術</dt><dd>{w.data.tech.join(' / ')}</dd>
-  </dl>
+      {w.data.shots.length > 0 && (
+        <section class="section">
+          <h2>画面</h2>
+          <ul class="shots">{w.data.shots.map((s) => <li><Image src={s} alt={`${w.data.title} のプレイ画面`} width={720} /></li>)}</ul>
+        </section>
+      )}
     </div>
-    {w.data.cover && <Image class="cover" src={w.data.cover} alt={`${w.data.title} のタイトル画像`} width={840} />}
+
+    <aside class="detail-aside" aria-label="基本情報">
+      <div class="card">
+        <h2>基本情報</h2>
+        <dl class="facts">
+          <dt>期間</dt><dd>{periodLabel(w)}</dd>
+          <dt>状態</dt><dd>{label('status', w.data.status)}</dd>
+          <dt>文脈</dt><dd><a href={`/works/by/context/${w.data.context}/`}>{label('context', w.data.context)}</a></dd>
+          <dt>分野</dt><dd class="chips">{w.data.field.map((k) => <a class="chip chip-field" href={`/works/by/field/${k}/`}>{label('field', k)}</a>)}</dd>
+          <dt>役割</dt><dd class="chips">{w.data.role.map((k) => <a class="chip" href={`/works/by/role/${k}/`}>{label('role', k)}</a>)}</dd>
+          <dt>チーム</dt><dd>{w.data.team.size === 1 ? '1名（ソロ）' : `${w.data.team.size}名`}{w.data.team.mine && <><br /><small class="muted">担当: {w.data.team.mine}</small></>}</dd>
+          <dt>技術</dt><dd>{w.data.tech.join(' · ')}</dd>
+        </dl>
+      </div>
+      <div class="card">
+        <h2>この作品の実績</h2>
+        {recs.length ? (
+          <ul class="rec-list">
+            {recs.map((r) => (
+              <li>
+                <time datetime={r.data.date}>{fmtYM(r.data.date)}</time>
+                <div>
+                  <span class="badges">
+                    {r.data.tier === 'national' && <span class="badge badge-national">全国規模</span>}
+                    {r.data.result && <span class={`badge badge-${r.data.result}`}>{label('result', r.data.result)}</span>}
+                  </span>
+                  {r.data.event}{r.data.title && <><br /><b>{r.data.title}</b></>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : <p class="muted" style="margin:0">登録された実績はありません。</p>}
+      </div>
+    </aside>
   </div>
 
-  {recs.length > 0 && (
-    <>
-      <h2>この作品の実績</h2>
-      <div class="table-wrap"><table>
-        <thead><tr><th scope="col">日付</th><th scope="col">イベント</th><th scope="col">結果</th></tr></thead>
-        <tbody>
-          {recs.map((r) => (
-            <tr>
-              <td class="nowrap">{fmtYM(r.data.date)}</td>
-              <td>{r.data.event}</td>
-              <td>
-                {r.data.tier === 'national' && <span class="badge badge-national">全国規模</span>}
-                {r.data.result && <span class={`badge badge-${r.data.result}`}>{label('result', r.data.result)}</span>}
-                {r.data.title}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table></div>
-    </>
-  )}
+  <nav class="pager" aria-label="前後の作品">
+    {prev ? <a class="prev" href={`/works/${prev.id}/`}><span class="k">← 前の作品</span><b>{prev.data.title}</b></a> : <span />}
+    {next ? <a class="next" href={`/works/${next.id}/`}><span class="k">次の作品 →</span><b>{next.data.title}</b></a> : <span />}
+  </nav>
 
-  <h2>概要</h2>
-  <div class="prose"><Content /></div>
-
-  {w.data.shots.length > 0 && (
-    <>
-      <h2>画面</h2>
-      <ul class="shots">{w.data.shots.map((s) => <li><Image src={s} alt={`${w.data.title} のプレイ画面`} width={640} /></li>)}</ul>
-    </>
+  {related.length > 0 && (
+    <section class="section">
+      <div class="section-head"><h2>同じ分野の作品</h2><a href="/">すべての作品 →</a></div>
+      <ul class="related">
+        {related.map((o) => (
+          <li><a href={`/works/${o.id}/`}>{o.data.cover ? <Image src={o.data.cover} alt="" width={440} height={248} /> : <div class="ph" />}{o.data.title}</a></li>
+        ))}
+      </ul>
+    </section>
   )}
 </Base>

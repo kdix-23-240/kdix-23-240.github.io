@@ -30,6 +30,7 @@
 npm install
 npm run dev      # http://localhost:4321
 npm run build    # dist/ に出力
+npm run build:preview   # dist-preview/ に相対リンク版を出力（サブフォルダ配信・プレビュー共有用）
 ```
 
 main への push で GitHub Actions がビルドし、GitHub Pages に配信する（Pages の Source は「GitHub Actions」にしておく）。
