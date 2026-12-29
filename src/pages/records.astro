@@ -14,22 +14,22 @@ const counts = {
 };
 ---
 <Base title="実績" description={`出場 ${s.entered} 回・受賞 ${s.awards} 件の時系列`}>
-  <section class="hero">
-    <h1>実績<small class="muted">時系列（新しい順）</small></h1>
-    <div class="hero-row">
-      <ul class="stats" aria-label="集計">
-        <li><b>{s.entered}</b>出場イベント</li>
-        <li><b>{s.awards}</b>受賞</li>
-        <li><b>{s.finalist}</b>決勝進出</li>
-      </ul>
-    </div>
+  <section class="hero hero--sub">
+    <h1>実績<small>新しい順</small></h1>
+    <p class="stats">
+      <span>出場 <b>{s.entered}</b> イベント</span>
+      <span>受賞 <b>{s.awards}</b></span>
+      <span>決勝進出 <b>{s.finalist}</b></span>
+    </p>
   </section>
 
-  <Filter axes={['kind', 'result']} counts={counts} bar extra={[{ name: 'year', label: '年', options: years.map((y) => ({ key: y, label: `${y}年`, count: recs.filter((r) => r.data.date.startsWith(y)).length })) }]} />
-  <div class="toolbar">
-    <output id="result-count" aria-live="polite">全 {recs.length} 件</output>
-  </div>
-  <ul class="active-filters" id="active-filters" aria-label="選択中の条件"></ul>
+  <Filter
+    primary="result"
+    axes={['kind']}
+    counts={counts}
+    total={recs.length}
+    extra={[{ name: 'year', label: '年', options: years.map((y) => ({ key: y, label: `${y}年`, count: recs.filter((r) => r.data.date.startsWith(y)).length })) }]}
+  />
 
   {byYear.map(({ y, items }) => (
     <section class="year-group" data-group>
@@ -50,8 +50,7 @@ const counts = {
                 <td>{r.data.event}</td>
                 <td class="nowrap">{label('kind', r.data.kind)}</td>
                 <td><div class="result-cell">
-                  {r.data.tier === 'national' && <span class="badge badge-national">全国規模</span>}
-                  {r.data.result && <span class={`badge badge-${r.data.result}`}>{label('result', r.data.result)}{r.data.count > 1 ? ` ×${r.data.count}` : ''}</span>}
+                  {r.data.result && <span class={`badge badge-${r.data.result}`}>{label('result', r.data.result)}{r.data.count > 1 ? ` ×${r.data.count}` : ''}{r.data.tier === 'national' && <small>全国</small>}</span>}
                   {r.data.title && <b>{r.data.title}</b>}
                 </div></td>
                 <td>{r.data.work ? <a href={`/works/${r.data.work}/`}>{titleOf.get(r.data.work)}</a> : <span class="muted">—</span>}</td>
@@ -62,5 +61,5 @@ const counts = {
       </div>
     </section>
   ))}
-  <div class="empty" id="result-empty" hidden><p>条件に合う実績がありません。</p><a class="btn" href="?" id="result-reset">絞り込みを解除</a></div>
+  <div class="empty" id="result-empty" hidden><p>この条件に合う実績はありません。</p><a class="btn" href="?" id="result-reset">条件を解除して全件を見る</a></div>
 </Base>

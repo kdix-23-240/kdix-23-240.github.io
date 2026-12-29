@@ -1,6 +1,10 @@
 ---
+/**
+ * 作品一覧（リスト表示）。各行は同じ位置に同じ情報を置き、上下に見比べられるようにする。
+ * 行に出すのは「名前・一言・どこで/いつ/何人・担当・結果・主リンク」だけ。技術や全リンクは詳細ページへ。
+ */
 import { Image } from 'astro:assets';
-import { label, periodLabel, recordsForWork, awardSummary, LINK_LABEL, type Work } from '../lib/data';
+import { label, periodLabel, recordsForWork, awardSummary, LINK_LABEL, primaryLink, type Work } from '../lib/data';
 interface Props { works: Work[]; sortable?: boolean }
 const { works, sortable = false } = Astro.props;
 const rowText = (w: Work, awardTitles: string[]) => [w.data.title, w.data.summary, ...w.data.tech, ...awardTitles, w.id, ...w.data.field, ...w.data.role, w.data.context].join(' ');
@@ -10,6 +14,7 @@ const rowText = (w: Work, awardTitles: string[]) => [w.data.title, w.data.summar
     const recs = recordsForWork(w.id);
     const { awards, finalist, national } = awardSummary(recs);
     const href = `/works/${w.id}/`;
+    const link = primaryLink(w);
     return (
       <li
         data-row
@@ -24,41 +29,33 @@ const rowText = (w: Work, awardTitles: string[]) => [w.data.title, w.data.summar
       >
         <article class="work">
           <a class="thumb" href={href} tabindex="-1" aria-hidden="true">
-            {w.data.cover ? <Image src={w.data.cover} alt="" width={440} height={248} /> : <div class="ph">NO IMAGE</div>}
+            {w.data.cover ? <Image src={w.data.cover} alt="" width={400} height={225} /> : <div class="ph">NO IMAGE</div>}
           </a>
           <div class="main">
-            <a class="title" href={href}>{w.data.title}</a>
+            <h3 class="title">
+              <a href={href}>{w.data.title}</a>
+              {w.data.featured >= 2 && <span class="tag tag-featured">代表作</span>}
+              {w.data.status === 'wip' && <span class="tag">開発中</span>}
+            </h3>
             <p class="summary">{w.data.summary}</p>
             <p class="meta">
-              <span><span class="k">文脈</span><b>{label('context', w.data.context)}</b></span>
-              <span><span class="k">期間</span><b>{periodLabel(w)}</b></span>
-              <span><span class="k">チーム</span><b>{w.data.team.size === 1 ? 'ソロ' : `${w.data.team.size}名`}</b></span>
-              <span><span class="k">状態</span><b>{label('status', w.data.status)}</b></span>
+              {w.data.field.map((k) => <span class="chip">{label('field', k)}</span>)}
+              <span>{label('context', w.data.context)}</span>
+              <span>{periodLabel(w)}</span>
+              <span>{w.data.team.size === 1 ? '個人制作' : `${w.data.team.size}人チーム`}</span>
             </p>
-            <div class="chips">
-              {w.data.field.map((k) => <span class="chip chip-field">{label('field', k)}</span>)}
-              {w.data.role.map((k) => <span class="chip">{label('role', k)}</span>)}
-            </div>
-            <p class="tech">{w.data.tech.join(' · ')}</p>
+            <p class="role"><span class="k">担当</span>{w.data.role.map((k) => label('role', k)).join(' / ')}</p>
           </div>
           <div class="side">
-            <div class="period">
-              <span class="k">期間</span>{periodLabel(w)}
+            <div class="result">
+              {awards > 0 && <span class="badge badge-award">受賞 {awards}{national && <small>全国</small>}</span>}
+              {finalist > 0 && <span class="badge badge-finalist">決勝 {finalist}</span>}
+              {awards + finalist === 0 && <span class="muted">受賞なし</span>}
             </div>
-            <div>
-              <span class="k">結果</span>
-              <div class="badges">
-                {national && <span class="badge badge-national">全国規模</span>}
-                {awards > 0 && <span class="badge badge-award">受賞 {awards}</span>}
-                {finalist > 0 && <span class="badge badge-finalist">決勝 {finalist}</span>}
-                {awards + finalist === 0 && <span class="muted">—</span>}
-              </div>
+            <div class="links">
+              {link && <a class={`btn${link.kind === 'play' ? ' btn-primary' : ''}`} href={link.url} target="_blank" rel="noopener">{LINK_LABEL[link.kind]} ↗</a>}
+              <a class="more" href={href}>詳細 →</a>
             </div>
-            {w.data.links.length > 0 && (
-              <div class="links">
-                {w.data.links.map((l) => <a class={`btn${l.kind === 'play' ? ' btn-primary' : ''}`} href={l.url} target="_blank" rel="noopener">{LINK_LABEL[l.kind]}</a>)}
-              </div>
-            )}
           </div>
         </article>
       </li>

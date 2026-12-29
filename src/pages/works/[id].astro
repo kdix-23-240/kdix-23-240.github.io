@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { getWorks, label, periodLabel, recordsForWork, fmtYM, LINK_LABEL } from '../../lib/data';
+import { getWorks, label, periodLabel, recordsForWork, fmtYM, LINK_LABEL, AXIS_LABEL, primaryLink } from '../../lib/data';
 
 export async function getStaticPaths() {
   const all = getWorks();
@@ -12,10 +12,11 @@ const { work: w, prev, next } = Astro.props;
 const { Content } = await render(w);
 const recs = recordsForWork(w.id);
 const related = getWorks().filter((o) => o.id !== w.id && o.data.field.some((f) => w.data.field.includes(f))).slice(0, 4);
-const primary = w.data.links.find((l) => l.kind === 'play') ?? w.data.links[0];
+const primary = primaryLink(w);
+const linkText = (l: typeof w.data.links[number]) => ['site', 'article', 'other'].includes(l.kind) && l.label && l.label !== LINK_LABEL[l.kind] ? `${LINK_LABEL[l.kind]}（${l.label}）` : LINK_LABEL[l.kind];
 ---
 <Base title={w.data.title} description={w.data.summary}>
-  <p class="crumb"><a href="/">作品一覧</a> › {w.data.title}</p>
+  <p class="crumb"><a href="/">← 作品一覧</a></p>
   <div class="detail">
     <div class="detail-main">
       <h1>{w.data.title}</h1>
@@ -24,7 +25,7 @@ const primary = w.data.links.find((l) => l.kind === 'play') ?? w.data.links[0];
         <div class="actions">
           {w.data.links.map((l) => (
             <a class={`btn btn-lg${l === primary ? ' btn-primary' : ''}`} href={l.url} target="_blank" rel="noopener">
-              {LINK_LABEL[l.kind]}{l.label && l.label !== LINK_LABEL[l.kind] ? `（${l.label}）` : ''} ↗
+              {linkText(l)} ↗
             </a>
           ))}
         </div>
@@ -43,19 +44,7 @@ const primary = w.data.links.find((l) => l.kind === 'play') ?? w.data.links[0];
       )}
     </div>
 
-    <aside class="detail-aside" aria-label="基本情報">
-      <div class="card">
-        <h2>基本情報</h2>
-        <dl class="facts">
-          <dt>期間</dt><dd>{periodLabel(w)}</dd>
-          <dt>状態</dt><dd>{label('status', w.data.status)}</dd>
-          <dt>文脈</dt><dd><a href={`/works/by/context/${w.data.context}/`}>{label('context', w.data.context)}</a></dd>
-          <dt>分野</dt><dd class="chips">{w.data.field.map((k) => <a class="chip chip-field" href={`/works/by/field/${k}/`}>{label('field', k)}</a>)}</dd>
-          <dt>役割</dt><dd class="chips">{w.data.role.map((k) => <a class="chip" href={`/works/by/role/${k}/`}>{label('role', k)}</a>)}</dd>
-          <dt>チーム</dt><dd>{w.data.team.size === 1 ? '1名（ソロ）' : `${w.data.team.size}名`}{w.data.team.mine && <><br /><small class="muted">担当: {w.data.team.mine}</small></>}</dd>
-          <dt>技術</dt><dd>{w.data.tech.join(' · ')}</dd>
-        </dl>
-      </div>
+    <aside class="detail-aside" aria-label="基本情報と実績">
       <div class="card">
         <h2>この作品の実績</h2>
         {recs.length ? (
@@ -64,16 +53,25 @@ const primary = w.data.links.find((l) => l.kind === 'play') ?? w.data.links[0];
               <li>
                 <time datetime={r.data.date}>{fmtYM(r.data.date)}</time>
                 <div>
-                  <span class="badges">
-                    {r.data.tier === 'national' && <span class="badge badge-national">全国規模</span>}
-                    {r.data.result && <span class={`badge badge-${r.data.result}`}>{label('result', r.data.result)}</span>}
-                  </span>
+                  {r.data.result && <span class={`badge badge-${r.data.result}`}>{label('result', r.data.result)}{r.data.tier === 'national' && <small>全国</small>}</span>}
                   {r.data.event}{r.data.title && <><br /><b>{r.data.title}</b></>}
                 </div>
               </li>
             ))}
           </ul>
-        ) : <p class="muted" style="margin:0">登録された実績はありません。</p>}
+        ) : <p class="muted" style="margin:0">受賞・出場の記録はありません。</p>}
+      </div>
+      <div class="card">
+        <h2>基本情報</h2>
+        <dl class="facts">
+          <dt>期間</dt><dd>{periodLabel(w)}</dd>
+          <dt>{AXIS_LABEL.status}</dt><dd>{label('status', w.data.status)}</dd>
+          <dt>{AXIS_LABEL.context}</dt><dd><a href={`/works/by/context/${w.data.context}/`}>{label('context', w.data.context)}</a></dd>
+          <dt>{AXIS_LABEL.field}</dt><dd class="chips">{w.data.field.map((k) => <a class="chip" href={`/works/by/field/${k}/`}>{label('field', k)}</a>)}</dd>
+          <dt>{AXIS_LABEL.role}</dt><dd class="chips">{w.data.role.map((k) => <a class="chip" href={`/works/by/role/${k}/`}>{label('role', k)}</a>)}</dd>
+          <dt>チーム</dt><dd>{w.data.team.size === 1 ? '個人制作' : `${w.data.team.size}人`}{w.data.team.mine && <><br /><small class="muted">自分の担当: {w.data.team.mine}</small></>}</dd>
+          <dt>技術</dt><dd>{w.data.tech.join(' · ')}</dd>
+        </dl>
       </div>
     </aside>
   </div>

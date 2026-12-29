@@ -14,48 +14,31 @@ for (const a of axes) {
 ---
 <Base>
   <section class="hero">
-    <h1>{SITE.name}<small class="muted">{SITE.nameEn}</small></h1>
+    <h1>{SITE.name}<small>{SITE.nameEn}</small></h1>
     <p class="lede">{SITE.tagline}</p>
-    <div class="hero-row">
-      <ul class="stats" aria-label="概要">
-        <li><b>{s.works}</b>作品</li>
-        <li><b>{s.awards}</b>受賞</li>
-        <li><b>{s.finalist}</b>決勝進出</li>
-        <li><b>{s.entered}</b>出場イベント</li>
-        <li><a href="/records/">実績の時系列 →</a></li>
-      </ul>
-      <ul class="social">
-        {SITE.social.map((x) => <li><a href={x.url} target="_blank" rel="me noopener">{x.label} ↗</a></li>)}
-      </ul>
-    </div>
+    <p class="stats">
+      <span>作品 <b>{s.works}</b></span>
+      <span>受賞 <b>{s.awards}</b></span>
+      <span>決勝進出 <b>{s.finalist}</b></span>
+      <span>出場 <b>{s.entered}</b> イベント</span>
+      <a href="/records/">実績の一覧を見る →</a>
+    </p>
   </section>
 
-  <div class="browse" id="works">
-    <Filter axes={axes} counts={counts} />
-    <div class="results">
-      <div class="toolbar">
-        <button type="button" class="btn btn-filter" data-toggle-filters aria-expanded="false" aria-controls="filter">絞り込み <span class="n"></span></button>
-        <output id="result-count" aria-live="polite">全 {works.length} 件</output>
-        <span class="spacer"></span>
-        <label class="visually-hidden" for="sort">並び替え</label>
-        <select id="sort" name="sort">
-          <option value="featured">おすすめ順</option>
-          <option value="newest">新しい順</option>
-          <option value="oldest">古い順</option>
-          <option value="awards">実績の多い順</option>
-        </select>
-        <div class="seg" role="group" aria-label="表示形式">
-          <button type="button" data-view="list" aria-pressed="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2h14v3H1zM1 6.5h14v3H1zM1 11h14v3H1z"/></svg>リスト</button>
-          <button type="button" data-view="grid" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>グリッド</button>
-        </div>
-      </div>
-      <ul class="active-filters" id="active-filters" aria-label="選択中の条件"></ul>
-      <noscript><p class="muted">JavaScript が無効のため絞り込みは使えませんが、全件が以下に並んでいます。</p></noscript>
-      <WorkList works={works} sortable />
-      <div class="empty" id="result-empty" hidden>
-        <p>条件に合う作品がありません。</p>
-        <a class="btn" href="?" id="result-reset">絞り込みを解除</a>
-      </div>
+  <section class="works" id="works" aria-labelledby="works-h">
+    <h2 id="works-h" class="visually-hidden">作品一覧</h2>
+    <Filter
+      primary="field"
+      axes={['role', 'context', 'status']}
+      counts={counts}
+      total={works.length}
+      sort={[{ value: 'featured', label: 'おすすめ順' }, { value: 'newest', label: '新しい順' }, { value: 'awards', label: '受賞の多い順' }, { value: 'oldest', label: '古い順' }]}
+    />
+    <noscript><p class="muted">JavaScript が無効のため絞り込みは使えませんが、全件が以下に並んでいます。分野ごとの固定ページは <a href="/works/by/field/game/">こちら</a>。</p></noscript>
+    <WorkList works={works} sortable />
+    <div class="empty" id="result-empty" hidden>
+      <p>この条件に合う作品はありません。</p>
+      <a class="btn" href="?" id="result-reset">条件を解除して全件を見る</a>
     </div>
-  </div>
+  </section>
 </Base>

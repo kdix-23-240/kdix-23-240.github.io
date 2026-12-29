@@ -3,35 +3,35 @@
 field:        # 何を作ったか
   - { key: game,         label: ゲーム }
   - { key: web,          label: Web }
-  - { key: hardware,     label: ハードウェア・組み込み }
-  - { key: installation, label: 体験型・展示 }
-  - { key: cg,           label: 3DCG・モデル }
+  - { key: hardware,     label: ハードウェア }
+  - { key: installation, label: 体験型 }
+  - { key: cg,           label: 3DCG }
   - { key: research,     label: 研究 }
-role:         # 自分は何をしたか
+role:         # 自分の担当
   - { key: planner,  label: 企画 }
-  - { key: director, label: ディレクション・マネジメント }
-  - { key: client,   label: ゲームクライアント }
-  - { key: frontend, label: Webフロント }
-  - { key: backend,  label: サーバー・インフラ }
+  - { key: director, label: リーダー }
+  - { key: client,   label: ゲーム実装 }
+  - { key: frontend, label: Web画面 }
+  - { key: backend,  label: サーバー }
   - { key: hardware, label: ハードウェア }
   - { key: modeler,  label: モデリング }
-context:      # どの場で作ったか
+context:      # どこで作ったか
   - { key: hackathon,  label: ハッカソン }
-  - { key: exhibition, label: 展示・コンペ }
+  - { key: exhibition, label: 展示会・コンテスト }
   - { key: lab,        label: 研究室 }
-  - { key: club,       label: 団体活動 }
+  - { key: club,       label: サークル・団体 }
   - { key: personal,   label: 個人 }
-  - { key: work,       label: 業務・インターン }
+  - { key: work,       label: インターン・業務 }
 status:
-  - { key: playable, label: 公開中（遊べる） }
+  - { key: playable, label: いま遊べる }
   - { key: released, label: 公開済み }
   - { key: wip,      label: 開発中 }
-  - { key: archived, label: 終了 }
+  - { key: archived, label: 公開終了 }
 kind:         # 実績の種別
   - { key: hackathon,  label: ハッカソン }
   - { key: exhibition, label: 展示 }
   - { key: contest,    label: コンテスト }
-  - { key: work,       label: 業務・インターン }
+  - { key: work,       label: インターン・業務 }
   - { key: talk,       label: 登壇 }
   - { key: organize,   label: 主催・運営 }
 result:

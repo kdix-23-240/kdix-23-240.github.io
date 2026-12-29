@@ -1,62 +1,109 @@
 ---
 /**
- * 絞り込み・並び替え・表示切替をまとめて動かすコンポーネント。
- * - 対象行: [data-row]。各行は data-<軸名>="a b" と data-text を持つ。並び替え用に data-sort-* を持つ。
- * - グループ: [data-group] は中の行が全部隠れたら一緒に隠す（実績の年セクション用）。
+ * 絞り込みバー。
+ * - 主軸（primary）は常に見えるタブ（単一選択・「すべて」つき）。重要な条件は隠さない。
+ * - それ以外の軸は「さらに絞り込む」を開いたときだけ出す（初期状態の選択肢を減らす）。
+ * - 対象行: [data-row]。行は data-<軸名>="a b" と data-text を持つ。並び替え用に data-sort-* を持つ。
+ * - [data-group] は中の行が全部隠れたら一緒に隠す（実績の年セクション用）。
  * - JS なしでは全件表示のまま。同じ軸内は OR、軸をまたぐと AND。状態は URL クエリに同期。
  */
 import { AXIS_LABEL, values, type Axis } from '../lib/data';
 interface Group { name: string; label: string; options: { key: string; label: string; count?: number }[] }
-interface Props { axes: Axis[]; counts?: Record<string, Record<string, number>>; extra?: Group[]; search?: boolean; bar?: boolean }
-const { axes, counts = {}, extra = [], search = true, bar = false } = Astro.props;
-const groups: Group[] = [
-  ...axes.map((a) => ({ name: a, label: AXIS_LABEL[a], options: values(a).map((v) => ({ ...v, count: counts[a]?.[v.key] })) })),
-  ...extra,
-];
+interface Props {
+  primary: Axis;                       // タブにする軸
+  axes?: Axis[];                       // 「さらに絞り込む」に入れる軸
+  counts?: Record<string, Record<string, number>>;
+  extra?: Group[];
+  search?: boolean;
+  total: number;
+  unit?: string;
+  sort?: { value: string; label: string }[];
+}
+const { primary, axes = [], counts = {}, extra = [], search = true, total, unit = '件', sort = [] } = Astro.props;
+const toGroup = (a: Axis): Group => ({ name: a, label: AXIS_LABEL[a], options: values(a).map((v) => ({ ...v, count: counts[a]?.[v.key] })) });
+const tabs = toGroup(primary).options.filter((o) => o.count === undefined || o.count > 0);
+const groups: Group[] = [...axes.map(toGroup), ...extra];
 ---
-<form class:list={['filter', { 'filter--bar': bar }]} id="filter" data-filter hidden>
-  <div class="filter-head">
-    <h2>絞り込み</h2>
-    <a href="?" id="filter-reset">すべて解除</a>
+<form class="filter" id="filter" data-filter data-unit={unit} hidden>
+  <div class="filter-bar">
+    <div class="tabs" role="group" aria-label={AXIS_LABEL[primary]}>
+      <label><input type="radio" name={primary} value="" checked />すべて<span class="n">{total}</span></label>
+      {tabs.map((o) => (
+        <label><input type="radio" name={primary} value={o.key} data-label={o.label} />{o.label}{o.count !== undefined && <span class="n">{o.count}</span>}</label>
+      ))}
+    </div>
+    <div class="filter-tools">
+      <button type="button" class="btn btn-more" data-toggle-more aria-expanded="false" aria-controls="filter-more">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3h14v1.6H1zM3.5 7.2h9v1.6h-9zM6 11.4h4V13H6z"/></svg><span class="t-long">さらに絞り込む</span><span class="t-short">絞り込む</span><span class="n" data-more-count></span>
+      </button>
+      {sort.length > 0 && (
+        <label class="sort sort--bar"><span class="visually-hidden">並び替え</span>
+          <select name="sort">{sort.map((s) => <option value={s.value}>{s.label}</option>)}</select>
+        </label>
+      )}
+    </div>
   </div>
-  {search && (
-    <fieldset>
-      <legend><label for="q">キーワード</label></legend>
-      <input type="search" id="q" name="q" placeholder="作品名・技術・賞名…" autocomplete="off" />
-    </fieldset>
-  )}
-  {groups.map((g) => (
-    <fieldset>
-      <legend>{g.label}</legend>
-      <div class="opts">
-        {g.options.filter((o) => o.count === undefined || o.count > 0).map((o) => (
-          <label><input type="checkbox" name={g.name} value={o.key} data-label={`${g.label}: ${o.label}`} />{o.label}{o.count !== undefined && <span class="n">{o.count}</span>}</label>
-        ))}
+
+  <div class="filter-more" id="filter-more" hidden>
+    {search && (
+      <div class="field">
+        <label for="q">キーワード</label>
+        <input type="search" id="q" name="q" placeholder="作品名・技術・賞の名前など" autocomplete="off" />
       </div>
-    </fieldset>
-  ))}
+    )}
+    {groups.map((g) => (
+      <fieldset>
+        <legend>{g.label}</legend>
+        <div class="opts">
+          {g.options.filter((o) => o.count === undefined || o.count > 0).map((o) => (
+            <label><input type="checkbox" name={g.name} value={o.key} data-label={o.label} />{o.label}{o.count !== undefined && <span class="n">{o.count}</span>}</label>
+          ))}
+        </div>
+      </fieldset>
+    ))}
+    {sort.length > 0 && (
+      <div class="field sort--panel">
+        <label for="sort-panel">並び替え</label>
+        <select id="sort-panel" name="sort">{sort.map((s) => <option value={s.value}>{s.label}</option>)}</select>
+      </div>
+    )}
+    <div class="filter-foot">
+      <button type="button" class="btn btn-primary" data-close-more><span data-count-label>{total}{unit}を表示</span></button>
+      <button type="button" class="btn-link" id="filter-reset">条件をすべて解除</button>
+    </div>
+  </div>
 </form>
+
+<div class="result-head">
+  <output id="result-count" aria-live="polite">{total}{unit}</output>
+  <ul class="active-filters" id="active-filters" aria-label="選択中の条件"></ul>
+</div>
 
 <script>
   const form = document.querySelector<HTMLFormElement>('form[data-filter]');
   if (form) {
     form.hidden = false;
+    const unit = form.dataset.unit ?? '件';
     const rows = [...document.querySelectorAll<HTMLElement>('[data-row]')];
     const groupsEl = [...document.querySelectorAll<HTMLElement>('[data-group]')];
     const list = document.querySelector<HTMLElement>('[data-sortable]');
     const out = document.querySelector<HTMLOutputElement>('#result-count');
     const empty = document.querySelector<HTMLElement>('#result-empty');
     const active = document.querySelector<HTMLElement>('#active-filters');
-    const sortSel = document.querySelector<HTMLSelectElement>('select[name=sort]');
-    const viewBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-view]')];
-    const toggle = document.querySelector<HTMLButtonElement>('[data-toggle-filters]');
-    const browse = document.querySelector<HTMLElement>('.browse');
-    const boxes = [...form.querySelectorAll<HTMLInputElement>('input[type=checkbox]')];
+    const sortSels = [...form.querySelectorAll<HTMLSelectElement>('select[name=sort]')];
+    const sortSel = sortSels[0] ?? null; // 画面幅で見える方が違うだけで中身は同じ。常に同期させる。
+    const more = form.querySelector<HTMLElement>('#filter-more')!;
+    const moreBtn = form.querySelector<HTMLButtonElement>('[data-toggle-more]')!;
+    const moreCount = form.querySelector<HTMLElement>('[data-more-count]')!;
+    const countLabel = form.querySelector<HTMLElement>('[data-count-label]')!;
+    const inputs = [...form.querySelectorAll<HTMLInputElement>('input[type=checkbox], input[type=radio]')];
     const q = form.querySelector<HTMLInputElement>('input[name=q]');
-    const axes = [...new Set(boxes.map((b) => b.name))];
+    const axes = [...new Set(inputs.map((b) => b.name))];
     const defaultSort = sortSel?.value ?? '';
 
-    const selected = () => Object.fromEntries(axes.map((a) => [a, boxes.filter((b) => b.name === a && b.checked).map((b) => b.value)]));
+    const selected = () => Object.fromEntries(axes.map((a) => [a, inputs.filter((b) => b.name === a && b.checked && b.value).map((b) => b.value)]));
+    const clearAxis = (a: string) => inputs.filter((b) => b.name === a).forEach((b) => { b.checked = b.type === 'radio' && b.value === ''; });
+    const clearAll = () => { axes.forEach(clearAxis); if (q) q.value = ''; };
 
     function sortRows() {
       if (!list || !sortSel) return;
@@ -73,19 +120,28 @@ const groups: Group[] = [
       items.forEach((el) => list.appendChild(el));
     }
 
-    function renderActive(sel: Record<string, string[]>, text: string) {
+    function renderActive(text: string) {
       if (!active) return;
       active.innerHTML = '';
       const add = (label: string, onRemove: () => void) => {
+        const li = document.createElement('li');
         const b = document.createElement('button');
         b.type = 'button';
         b.innerHTML = `${label}<span class="x" aria-hidden="true">×</span>`;
         b.setAttribute('aria-label', `${label} を解除`);
         b.addEventListener('click', () => { onRemove(); apply(); });
-        active.appendChild(b);
+        li.appendChild(b);
+        active.appendChild(li);
       };
-      for (const b of boxes) if (b.checked) add(b.dataset.label ?? b.value, () => { b.checked = false; });
+      for (const b of inputs) if (b.checked && b.value) add(b.dataset.label ?? b.value, () => { if (b.type === 'radio') clearAxis(b.name); else b.checked = false; });
       if (text && q) add(`“${text}”`, () => { q.value = ''; });
+      if (active.children.length) {
+        const li = document.createElement('li');
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = 'clear'; b.textContent = 'すべて解除';
+        b.addEventListener('click', () => { clearAll(); apply(); });
+        li.appendChild(b); active.appendChild(li);
+      }
     }
 
     function apply(push = true) {
@@ -100,12 +156,16 @@ const groups: Group[] = [
         if (ok) shown++;
       }
       for (const g of groupsEl) g.hidden = ![...g.querySelectorAll<HTMLElement>('[data-row]')].some((r) => !r.hidden);
-      if (out) out.textContent = shown === rows.length ? `全 ${rows.length} 件` : `${shown} / ${rows.length} 件`;
+      const filtered = shown !== rows.length;
+      if (out) out.textContent = filtered ? `${shown}${unit}が該当（全${rows.length}${unit}）` : `全${rows.length}${unit}`;
+      countLabel.textContent = `${shown}${unit}を表示`;
       if (empty) empty.hidden = shown > 0;
-      renderActive(sel, text);
+      renderActive(text);
       sortRows();
-      const n = boxes.filter((b) => b.checked).length + (text ? 1 : 0);
-      if (toggle) toggle.querySelector('.n')!.textContent = n ? `(${n})` : '';
+      // 「さらに絞り込む」内で選んでいる条件の数（タブの分は含めない）
+      const n = inputs.filter((b) => b.checked && b.value && b.type === 'checkbox').length + (text ? 1 : 0);
+      moreCount.textContent = n ? String(n) : '';
+      moreBtn.classList.toggle('is-active', n > 0);
       if (push) {
         const params = new URLSearchParams();
         for (const a of axes) if (sel[a].length) params.set(a, sel[a].join(','));
@@ -118,34 +178,21 @@ const groups: Group[] = [
 
     // URL → フォーム（共有されたリンクで開いたとき）
     const params = new URLSearchParams(location.search);
-    for (const b of boxes) b.checked = (params.get(b.name) ?? '').split(',').includes(b.value);
+    for (const b of inputs) if (b.value) b.checked = (params.get(b.name) ?? '').split(',').includes(b.value);
+    for (const a of axes) if (!inputs.some((b) => b.name === a && b.checked)) clearAxis(a);
     if (q) q.value = params.get('q') ?? '';
-    if (sortSel && params.get('sort')) sortSel.value = params.get('sort')!;
+    if (params.get('sort')) sortSels.forEach((o) => (o.value = params.get('sort')!));
+    // 詳細条件が URL に入っていたらパネルを開いた状態で始める
+    const setMore = (open: boolean) => { more.hidden = !open; moreBtn.setAttribute('aria-expanded', String(open)); };
+    setMore(inputs.some((b) => b.type === 'checkbox' && b.checked) || !!(q && q.value));
 
     form.addEventListener('input', () => apply());
-    form.addEventListener('submit', (e) => { e.preventDefault(); apply(); });
-    document.querySelector('#filter-reset')?.addEventListener('click', (e) => { e.preventDefault(); form.reset(); boxes.forEach((b) => (b.checked = false)); if (q) q.value = ''; apply(); });
-    document.querySelector('#result-reset')?.addEventListener('click', (e) => { e.preventDefault(); form.reset(); boxes.forEach((b) => (b.checked = false)); if (q) q.value = ''; apply(); });
-    sortSel?.addEventListener('change', () => apply());
-
-    // 表示切替（リスト / グリッド）。好みは端末内に保存。
-    if (list && viewBtns.length) {
-      const setView = (v: string, save = true) => {
-        list.classList.toggle('is-grid', v === 'grid');
-        viewBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === v)));
-        if (save) try { localStorage.setItem('works-view', v); } catch {}
-      };
-      let saved = 'list';
-      try { saved = localStorage.getItem('works-view') ?? 'list'; } catch {}
-      setView(saved, false);
-      viewBtns.forEach((b) => b.addEventListener('click', () => setView(b.dataset.view!)));
-    }
-
-    // スマホ: 絞り込みパネルの開閉
-    toggle?.addEventListener('click', () => {
-      const open = browse?.classList.toggle('is-open');
-      toggle.setAttribute('aria-expanded', String(!!open));
-    });
+    form.addEventListener('submit', (e) => { e.preventDefault(); apply(); setMore(false); });
+    sortSels.forEach((el) => el.addEventListener('change', () => { sortSels.forEach((o) => (o.value = el.value)); apply(); }));
+    moreBtn.addEventListener('click', () => setMore(more.hidden));
+    form.querySelector('[data-close-more]')?.addEventListener('click', () => { setMore(false); document.querySelector<HTMLElement>('#result-count')?.scrollIntoView({ block: 'nearest' }); });
+    form.querySelector('#filter-reset')?.addEventListener('click', () => { clearAll(); apply(); });
+    document.querySelector('#result-reset')?.addEventListener('click', (e) => { e.preventDefault(); clearAll(); apply(); });
 
     apply(false);
   }

@@ -8,7 +8,7 @@ const taxonomyEntries = await getCollection('taxonomy');
 const taxonomy = new Map(taxonomyEntries.map((t) => [t.id as Axis, t.data.values]));
 
 export const AXIS_LABEL: Record<Axis, string> = {
-  field: '分野', role: '役割', context: '文脈', status: '状態', kind: '種別', result: '結果',
+  field: '分野', role: '担当', context: '作った場', status: '公開状況', kind: '種別', result: '結果',
 };
 
 export function values(axis: Axis) {
@@ -77,14 +77,20 @@ export function periodLabel(w: Work) {
   return `${fmtYM(start)} – ${fmtYM(end)}`;
 }
 
+/** 一覧で1つだけ出す主リンク。遊べるならそれ、なければ見られるもの。 */
+const LINK_PRIORITY = ['play', 'site', 'video', 'article', 'repo', 'other'];
+export function primaryLink(w: Work) {
+  return [...w.data.links].sort((a, b) => LINK_PRIORITY.indexOf(a.kind) - LINK_PRIORITY.indexOf(b.kind))[0];
+}
+
 export const LINK_LABEL: Record<string, string> = {
-  play: 'Play', video: '動画', repo: 'GitHub', article: '記事', site: 'サイト', other: 'リンク',
+  play: '遊ぶ', video: '動画を見る', repo: 'GitHub', article: '記事を読む', site: '公式サイト', other: 'リンク',
 };
 
 export const SITE = {
   name: '三上 晃英',
   nameEn: 'Akihide Mikami',
-  tagline: 'ゲームクライアントを軸に、Web・ハードウェアまで。作品と実績の一覧。',
+  tagline: 'ゲームを中心に、Web・ハードウェアも作っています。これまでの作品と実績をまとめたページです。',
   social: [
     { label: 'GitHub', url: 'https://github.com/kdix-23-240' },
     { label: 'X', url: 'https://x.com/game_game_nuts' },
