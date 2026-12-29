@@ -12,13 +12,15 @@ const { Content } = await render(w);
 const recs = recordsForWork(w.id);
 ---
 <Base title={w.data.title} description={w.data.summary}>
-  <p><a href="/">← 作品一覧</a></p>
-  <h1>{w.data.title}</h1>
-  <p>{w.data.summary}</p>
+  <p class="crumb"><a href="/">← 作品一覧</a></p>
+  <div class="detail-head">
+    <div>
+      <h1>{w.data.title}</h1>
+      <p class="lead">{w.data.summary}</p>
 
   {w.data.links.length > 0 && (
     <ul class="inline-list" aria-label="リンク">
-      {w.data.links.map((l) => <li><a href={l.url} target="_blank" rel="noopener">{LINK_LABEL[l.kind]}{l.label && l.label !== LINK_LABEL[l.kind] ? `（${l.label}）` : ''} ↗</a></li>)}
+      {w.data.links.map((l) => <li><a class={`btn${l.kind === 'play' ? ' btn-primary' : ''}`} href={l.url} target="_blank" rel="noopener">{LINK_LABEL[l.kind]}{l.label && l.label !== LINK_LABEL[l.kind] ? `（${l.label}）` : ''} ↗</a></li>)}
     </ul>
   )}
 
@@ -30,13 +32,14 @@ const recs = recordsForWork(w.id);
     <dt>チーム</dt><dd>{w.data.team.size}名{w.data.team.mine ? ` ／ 担当: ${w.data.team.mine}` : ''}</dd>
     <dt>技術</dt><dd>{w.data.tech.join(' / ')}</dd>
   </dl>
-
-  {w.data.cover && <Image class="cover" src={w.data.cover} alt={`${w.data.title} のタイトル画像`} width={1440} />}
+    </div>
+    {w.data.cover && <Image class="cover" src={w.data.cover} alt={`${w.data.title} のタイトル画像`} width={840} />}
+  </div>
 
   {recs.length > 0 && (
     <>
       <h2>この作品の実績</h2>
-      <table>
+      <div class="table-wrap"><table>
         <thead><tr><th scope="col">日付</th><th scope="col">イベント</th><th scope="col">結果</th></tr></thead>
         <tbody>
           {recs.map((r) => (
@@ -44,14 +47,14 @@ const recs = recordsForWork(w.id);
               <td class="nowrap">{fmtYM(r.data.date)}</td>
               <td>{r.data.event}</td>
               <td>
-                {r.data.tier === 'national' && <span class="badge badge-strong">全国</span>}
-                {r.data.result && <span class="badge">{label('result', r.data.result)}</span>}
+                {r.data.tier === 'national' && <span class="badge badge-national">全国規模</span>}
+                {r.data.result && <span class={`badge badge-${r.data.result}`}>{label('result', r.data.result)}</span>}
                 {r.data.title}
               </td>
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </>
   )}
 

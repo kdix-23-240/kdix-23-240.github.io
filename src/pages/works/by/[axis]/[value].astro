@@ -1,7 +1,7 @@
 ---
 /** 絞り込み結果の固定URL。JS 不要で共有できる（例: /works/by/field/hardware/）。 */
 import Base from '../../../../layouts/Base.astro';
-import WorksTable from '../../../../components/WorksTable.astro';
+import WorkList from '../../../../components/WorkList.astro';
 import { getWorks, values, label, AXIS_LABEL, type Axis } from '../../../../lib/data';
 
 export async function getStaticPaths() {
@@ -17,8 +17,8 @@ const works = getWorks().filter((w) => {
 const others = values(axis).filter((v) => v.key !== value);
 ---
 <Base title={`${AXIS_LABEL[axis]}: ${label(axis, value)}`} description={`${label(axis, value)} の作品 ${works.length} 件`}>
-  <p><a href="/">← 作品一覧</a></p>
+  <p class="crumb"><a href="/">← 作品一覧</a></p>
   <h1>{AXIS_LABEL[axis]}: {label(axis, value)} <small class="muted">{works.length} 件</small></h1>
   <p class="muted">他の{AXIS_LABEL[axis]}: {others.map((o, i) => <>{i > 0 && ' / '}<a href={`/works/by/${axis}/${o.key}/`}>{o.label}</a></>)}</p>
-  {works.length ? <WorksTable works={works} /> : <p>該当する作品はまだありません。</p>}
+  {works.length ? <WorkList works={works} /> : <p>該当する作品はまだありません。</p>}
 </Base>

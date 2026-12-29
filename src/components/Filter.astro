@@ -2,7 +2,7 @@
 /**
  * 絞り込みフォーム。JS 無しでは何もしない（全件表示のまま）。
  * JS 有りなら、同じ軸内は OR、軸をまたぐと AND で表の行を隠し、状態を URL クエリに同期する。
- * 対象の表: <table data-filterable> の <tbody> 内 <tr>。各行は data-<軸名>="a b c" と data-text を持つ。
+ * 対象: [data-filterable] 直下の行（table なら tbody>tr、ul なら li）。各行は data-<軸名>="a b c" と data-text を持つ。
  */
 import { AXIS_LABEL, values, type Axis } from '../lib/data';
 interface Props { axes: Axis[]; search?: boolean; extra?: { name: string; label: string; options: { key: string; label: string }[] }[] }
@@ -37,10 +37,10 @@ const groups = [
 
 <script>
   const form = document.querySelector<HTMLFormElement>('form[data-filter]');
-  const table = document.querySelector<HTMLTableElement>('table[data-filterable]');
+  const table = document.querySelector<HTMLElement>('[data-filterable]');
   if (form && table) {
     form.hidden = false;
-    const rows = [...table.tBodies[0].rows];
+    const rows = [...table.querySelectorAll<HTMLElement>(table.tagName === 'TABLE' ? 'tbody > tr' : ':scope > li')];
     const out = form.querySelector<HTMLOutputElement>('#filter-count')!;
     const reset = form.querySelector<HTMLAnchorElement>('#filter-reset')!;
     const boxes = [...form.querySelectorAll<HTMLInputElement>('input[type=checkbox]')];
