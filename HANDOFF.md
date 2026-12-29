@@ -18,6 +18,18 @@
 - GitHub Actions でのデプロイ用 `.github/workflows/deploy.yml` を作成済み（まだ main に入っていない）。
 - 共有用プレビューは `npm run build:preview` で `dist-preview/` を作り（`_astro/`→`assets/`、相対リンク化）、Claude artifact（slug `4a545865-f380-404a-a50e-96859d305177`、URL https://claude.ai/artifact/ABMYTRhbJGcNzy8rkJtYo8）に `publish_files` の mode=replace で上げている。
 
+## 分類の考え方（4つの軸）
+「ゲーム・Webフロント・ハードウェア・モデル・マネジメント・ハッカソン・卒業研究」のように種類の違う分類を1本のタグ列にすると検索が濁るので、軸を分けている。語彙は `src/content/taxonomy.yaml` が正本。同じ軸内は OR、軸をまたぐと AND。1作品しか使わない値は作らず `tech`（自由タグ、キーワード検索のみ）に落とす。
+
+| 軸 | 問い | 値 |
+|---|---|---|
+| field 分野 | 何を作ったか | game / web / hardware / installation / cg / research |
+| role 担当 | 自分は何をしたか | planner / director / client / frontend / backend / hardware / modeler |
+| context 作った場 | どこで作ったか | hackathon / exhibition / lab / club / personal / work |
+| status 公開状況 | いま触れるか | playable / released / wip / archived |
+
+一覧では field だけを常時見えるタブにし、残り3軸は「さらに絞り込む」に入れている。
+
 ## 主要ファイル
 - `src/lib/data.ts` … 取得・集計・ラベル・`SITE`（名前/肩書き/タグライン/SNS）・`workColor`/`codename`/`primaryLink`
 - `src/components/Filter.astro` … タブ+詳細パネル+並び替え+URL同期の一式（`[data-row]`, `[data-group]`, `[data-sortable]` 規約）
