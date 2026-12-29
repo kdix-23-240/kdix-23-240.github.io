@@ -14,8 +14,9 @@ const { work: w, others } = Astro.props;
 const { Content } = await render(w);
 const recs = recordsForWork(w.id);
 const main = sceneOf(w);
-// 冒頭で見せた絵は下で繰り返さない
-const shots = [w.data.cover, ...w.data.shots].filter((s) => s && s.src !== main?.src) as NonNullable<typeof main>[];
+// 冒頭で見せた絵は下で繰り返さない。画像の src や width を直接読むと元の大きな画像まで配信されるので、fsPath で比べる
+const file = (i: unknown) => (i as { fsPath?: string } | undefined)?.fsPath;
+const shots = [w.data.cover, ...w.data.shots].filter((s) => s && file(s) !== file(main)) as NonNullable<typeof main>[];
 const linkText = (l: typeof w.data.links[number]) => (['site', 'article', 'other'].includes(l.kind) && l.label && l.label !== LINK_LABEL[l.kind] ? `${LINK_LABEL[l.kind]}（${l.label}）` : LINK_LABEL[l.kind]);
 const axisLinks = (axis: WorkAxis) => [w.data[axis]].flat().map((k) => ({ href: `/works/by/${axis}/${k}/`, text: label(axis, k) }));
 ---
@@ -35,7 +36,7 @@ const axisLinks = (axis: WorkAxis) => [w.data[axis]].flat().map((k) => ({ href: 
       <div><dt>{AXIS_LABEL.status}</dt><dd>{label('status', w.data.status)}</dd></div>
     </dl>
     <div class="prose"><Content /></div>
-    {shots.map((s) => <Image class="shot" src={s} alt={`${w.data.title} の画像`} width={Math.min(1600, s.width)} />)}
+    {shots.map((s) => <Image class="shot" src={s} alt={`${w.data.title} の画像`} widths={[640, 1000, 1600]} sizes="(max-width: 800px) 100vw, 900px" />)}
   </article>
   <section class="others" aria-labelledby="others-h">
     <h2 id="others-h">ほかの作品</h2>
