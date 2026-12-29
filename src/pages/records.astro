@@ -73,7 +73,7 @@ for (let [y, m] = first.split('-').map(Number); ; m === 12 ? (y++, (m = 1)) : m+
                   </td>
                   <td class="t-event">{r.data.event}{r.data.tier === 'national' && '（全国）'}</td>
                   <td class="t-kind">{label('kind', r.data.kind)}</td>
-                  <td class="t-work">{w && <a href={`/works/${w.id}/`} style={workStyle(w)}><i>{w.data.cover && <Image src={w.data.cover} alt="" width={128} height={96} />}</i>{w.data.title}</a>}</td>
+                  <td class="t-work">{w && <a href={`/works/${w.id}/`} style={workStyle(w)}><i>{w.data.cover && <Image src={w.data.cover} alt="" width={128} height={96} />}</i><span>{w.data.what}<small>{w.data.title}</small></span></a>}</td>
                 </tr>
               );
             })}

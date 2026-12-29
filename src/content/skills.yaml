@@ -23,10 +23,10 @@
   axis: field
   value: hardware
   text: 自作コントローラーやリング型デバイスの入力を、ゲーム側につなぎます。
-  tech: [Unity, 自作ハードウェア]
+  tech: [Unity, 自作デバイス, 音声入力]
 - id: lead
   title: チームのリード
   axis: role
   value: director
   text: リーダーやディレクターとして、分担を決め、並行して作れる設計にして完成まで進めます。
-  tech: []
+  tech: [役割分担, スコープの調整]

@@ -7,9 +7,10 @@ import { getWorks, label, periodLabel, recordsForWork, fmtYM, LINK_LABEL, AXIS_L
 
 export async function getStaticPaths() {
   const all = getWorks();
-  return all.map((w, i) => ({ params: { id: w.id }, props: { work: w, prev: all[i - 1] ?? null, next: all[i + 1] ?? null } }));
+  // 「ほかの作品」は並び順で次に来る4つ（最後まで来たら先頭に戻る）
+  return all.map((w, i) => ({ params: { id: w.id }, props: { work: w, others: [1, 2, 3, 4].map((n) => all[(i + n) % all.length]) } }));
 }
-const { work: w, prev, next } = Astro.props;
+const { work: w, others } = Astro.props;
 const { Content } = await render(w);
 const recs = recordsForWork(w.id);
 const primary = primaryLink(w);
@@ -20,8 +21,7 @@ const linkText = (l: typeof w.data.links[number]) => ['site', 'article', 'other'
   <section class="band detail-band">
     <div class:list={['wrap', { 'no-art': !w.data.cover }]}>
       <div class="detail-head">
-        <h1>{w.data.title}</h1>
-        <p>{w.data.what}</p>
+        <h1><span>{w.data.title}</span>{w.data.what}</h1>
         {links.length > 0 && (
           <div class="detail-links">
             {links.map((l) => <a class:list={['btn', { 'btn-solid': l === primary }]} href={l.url} target="_blank" rel="noopener">{linkText(l)}</a>)}
@@ -74,11 +74,8 @@ const linkText = (l: typeof w.data.links[number]) => ['site', 'article', 'other'
   <section class="shelf-band">
     <div class="wrap shelf-head">
       <h2>ほかの作品</h2>
-      <p>
-        {prev && <a href={`/works/${prev.id}/`} rel="prev">前: {prev.data.title}</a>}
-        {next && <a href={`/works/${next.id}/`} rel="next">次: {next.data.title}</a>}
-      </p>
+      <p><a href="/#works">すべての作品</a></p>
     </div>
-    <Shelf current={w.id} label="ほかの作品" />
+    <Shelf works={others} label="ほかの作品" />
   </section>
 </Base>

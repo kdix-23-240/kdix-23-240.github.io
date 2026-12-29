@@ -3,9 +3,10 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Filter from '../components/Filter.astro';
 import Skills from '../components/Skills.astro';
+import Strengths from '../components/Strengths.astro';
 import Shelf from '../components/Shelf.astro';
 import WorkList from '../components/WorkList.astro';
-import { getWorks, stats, values, SITE, type Axis } from '../lib/data';
+import { getWorks, shelfWorks, stats, values, SITE, type Axis } from '../lib/data';
 import me from '../assets/me-cutout.png';
 const works = getWorks();
 const s = stats();
@@ -19,21 +20,22 @@ for (const a of axes) {
 <Base home>
   <section class="hero">
     <div class="wrap hero-in">
-      <h1><span class="hero-name">{SITE.name.replace(' ', '')}</span><span class="hero-en">{SITE.nameEn} / {SITE.alias}</span></h1>
+      <h1><span class="hero-name">{SITE.name.replace(' ', '')}</span><span class="hero-en">{SITE.nameEn}</span></h1>
       <div class="hero-copy">
-        <p class="hero-job">{SITE.headline}</p>
-        <p>{SITE.tagline}<br />ハッカソンや展示会などに{s.entered}回出て、{s.awards}の賞を受けました。</p>
-        <p class="hero-social">{SITE.social.map((s) => <a href={s.url} rel="me noopener" target="_blank">{s.label}</a>)}</p>
+        <p class="hero-job">{SITE.headline.split('\n').map((l) => <span>{l}</span>)}</p>
+        <p>{SITE.tagline}ハッカソンや展示会などに{s.entered}回出て、<a href="/records/">{s.awards}の賞</a>を受けました。</p>
+        <p class="hero-social">{SITE.social.map((x) => <a href={x.url} rel="me noopener" target="_blank">{x.label}</a>)}</p>
       </div>
       <Image class="hero-me" src={me} alt={`${SITE.name}の写真`} width={730} loading="eager" fetchpriority="high" />
     </div>
-    <Shelf />
+    <Shelf works={shelfWorks()} label="主な作品" />
   </section>
 
+  <Strengths />
   <Skills />
 
   <section class="wrap works" id="works" aria-labelledby="works-h">
-    <h2 id="works-h">作品と、そこでやったこと</h2>
+    <h2 id="works-h">作ったもの</h2>
     <Filter
       primary="field"
       axes={['role', 'context', 'status']}

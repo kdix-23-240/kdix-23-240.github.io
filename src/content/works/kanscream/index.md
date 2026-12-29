@@ -3,7 +3,7 @@ title: KANSCREAM
 codename: KANSCREAM
 color: '#7c3aed'
 summary: 関西 vs 関東 ── 「なんでやねん！」で盤面をひっくり返す改造オセロ
-what: 「なんでやねん！」と叫ぶと盤面がひっくり返る、改造オセロ
+what: 叫ぶと盤面がひっくり返るオセロ
 did: オセロの基幹システムを実装。音声認識と同期は得意なメンバーに割り振り、初めてのリーダーとして完成させた。
 period:
   start: 2025-02
@@ -30,6 +30,7 @@ links:
     url: https://qiita.com/nut_nuts_nut/items/a7f6cf3cc2211835e938
     label: QiitaでUX設計の裏側を読む
 cover: ./cover.png
+scene: ./shot1.png
 shots:
   - ./shot1.png
 ---

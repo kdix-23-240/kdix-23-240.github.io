@@ -51,6 +51,10 @@ export function getWorks(): Work[] {
   );
 }
 
+/** トップの棚に出す4作品。headline の「指や声で遊ぶゲーム」が絵で伝わるものを選ぶ */
+const SHELF = ['yubisoccer', 'kanscream', 'gricon', 'streamerio'];
+export const shelfWorks = () => SHELF.map((id) => allWorks.find((w) => w.id === id)!);
+
 export function getRecords(): Rec[] {
   return [...allRecords].sort((a, b) => b.data.date.localeCompare(a.data.date));
 }
@@ -106,6 +110,8 @@ const contrast = (a: string, b: string) => {
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 };
+/** 棚と一覧に出す絵。画面や現物があればそれ、なければ題字 */
+export const sceneOf = (w: Work) => w.data.scene ?? w.data.cover;
 /** その色の上に置く文字色。白で 4.5:1 を満たせば白、だめなら読みやすい方 */
 export const inkOn = (bg: string) => (contrast(bg, '#ffffff') >= 4.5 || contrast(bg, '#ffffff') > contrast(bg, INK) ? '#ffffff' : INK);
 export const workStyle = (w: Work) => `--c:${workColor(w)};--on:${inkOn(workColor(w))}`;
@@ -117,8 +123,8 @@ export const SITE = {
   alias: 'KASHU',
   title: 'Playing Director / Game Client',
   founder: 'Founder of kitbucket',
-  headline: 'Unity / C# のゲームクライアントエンジニア',
-  tagline: 'ゲームを軸に、Webやハードウェアと連携する作品も作っています。',
+  headline: '指や声で遊ぶゲームを、\nUnityで作るエンジニア',
+  tagline: '企画からゲーム本体の実装、チームのリーダーまで担当します。Webの画面とサーバーも作ります。',
   social: [
     { label: 'GitHub', url: 'https://github.com/kdix-23-240' },
     { label: 'X', url: 'https://x.com/game_game_nuts' },

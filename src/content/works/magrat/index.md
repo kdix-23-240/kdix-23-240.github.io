@@ -3,7 +3,7 @@ title: MAGRAT
 codename: MAGRAT
 color: '#475569'
 summary: 磁石を切り替えて敵に立ち向かうアクションゲーム
-what: 磁石のN/S極を切り替えて壁や天井を進む、アクションゲーム
+what: 磁力で壁や天井を進むアクションゲーム
 did: カプコンの内製エンジン RE-Engine を初めて使って開発。12人チームのタスク配分とスコープの調整も担った。
 period:
   start: 2025-04

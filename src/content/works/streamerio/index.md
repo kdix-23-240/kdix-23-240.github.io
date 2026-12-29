@@ -3,7 +3,7 @@ title: Streamerio
 codename: STREAMERIO
 color: '#e63946'
 summary: 配信者 vs 視聴者 ── ライブ配信そのものを遊び場に変える2Dアクションシューティング
-what: 配信の視聴者がWebから介入できる、2Dアクションシューティング
+what: 配信の視聴者が介入できるアクションゲーム
 did: サーバーとの通信をファサードで包み、5人が互いの実装を知らなくても並行開発できる構成を設計。描画とロジックは MV(R)P と R3 で分離。
 period:
   start: 2025-09
@@ -41,6 +41,7 @@ links:
     url: https://topaz.dev/projects/2d89f0599342e4151ae1
     label: Topa'z
 cover: ./cover.png
+scene: ./shot1.png
 shots:
   - ./shot1.png
 ---

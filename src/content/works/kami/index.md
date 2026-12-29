@@ -3,7 +3,7 @@ title: 神は人々の命を落とさない
 codename: KAMI
 color: '#d4a017'
 summary: 「いのち」を拾い集める、24時間ソロ開発アクション
-what: 降ってくる「いのち」を拾い集める、アクションゲーム
+what: 24時間で1人で作ったアクションゲーム
 did: 24時間の1人開発。MVP、Observer、Strategy、ObjectPool を意図して使い、短時間でも設計を崩さずに完成。
 period:
   start: 2025-05
@@ -30,6 +30,7 @@ links:
     url: https://topaz.dev/projects/7d04bf96e7ef603b1b45
     label: Topa'z
 cover: ./cover.jpg
+scene: ./shot1.jpg
 shots:
   - ./shot1.jpg
 ---

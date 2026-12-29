@@ -1,0 +1,45 @@
+---
+/**
+ * 強み。面接官や初対面のエンジニアが最初に知りたい「何ができるのか」を、根拠つきで3つ。
+ * 数字と事実はすべて該当作品の本文にあるもの。増やすより、入れ替えて3つを保つ。
+ */
+import { getWorks, workStyle } from '../lib/data';
+const work = (id: string) => getWorks().find((w) => w.id === id)!;
+const perf = work('yubisoccer'); const team = work('streamerio'); const solo = work('shuyu');
+---
+<section class="wrap strengths" id="strengths" aria-labelledby="strengths-h">
+  <h2 id="strengths-h">強み</h2>
+  <ul>
+    <li style={workStyle(perf)}>
+      <div class="fig fig-bars" role="img" aria-label="1フレームの処理時間。改善前60ミリ秒、改善後16ミリ秒">
+        <p>1フレームの処理時間</p>
+        <div><i style="width:100%"></i><b>60ms</b></div>
+        <div><i style={`width:${(16 / 60) * 100}%`}></i><b>16ms</b></div>
+      </div>
+      <h3>重い処理を、計測して速くできる</h3>
+      <p>スマホのカメラで指を読み取る対戦ゲームで、読み取りと通信の同期が重くなっていました。処理を計測して1つずつ詰め、60msかかっていた処理を16msまで縮めました。ゲーム側の実装は1人で担当しています。</p>
+      <a href={`/works/${perf.id}/`}>指で操作する対戦サッカーの詳細</a>
+    </li>
+    <li style={workStyle(team)}>
+      <div class="fig fig-parts" role="img" aria-label="画面、ゲーム、サーバーの間に境界を置いた構成の図">
+        <p>5人が同時に作れる構成</p>
+        <div><b>画面</b><i>境界</i><b>ゲーム</b><i>境界</i><b>サーバー</b></div>
+      </div>
+      <h3>チームが同時に進められる設計ができる</h3>
+      <p>技術も経験もばらばらな5人のリーダーとして、配信者と視聴者が一緒に遊ぶゲームを作りました。部品の間に境界を置き、互いの中身を知らなくても並行して作れるようにしています。全国大会の技育展2025で決勝に進みました。</p>
+      <a href={`/works/${team.id}/`}>視聴者が介入できるゲームの詳細</a>
+    </li>
+    <li style={workStyle(solo)}>
+      <div class="fig fig-layers" role="img" aria-label="フロント、API、推薦エンジン、インフラのすべてを1人で担当">
+        <p>すべて1人で設計と開発</p>
+        <div><b>画面</b><span>React</span></div>
+        <div><b>API</b><span>Fastify</span></div>
+        <div><b>推薦エンジン</b><span>FastAPI</span></div>
+        <div><b>インフラ</b><span>Cloud Run</span></div>
+      </div>
+      <h3>画面からインフラまで、1人で作れる</h3>
+      <p>来場者に次のブースを薦めるWebアプリを、研究室で開発しています。先輩から引き継いだ1ファイル756行のコードは、役割ごとに分けて作り直しました。</p>
+      <a href={`/works/${solo.id}/`}>ブースを薦めるWebアプリの詳細</a>
+    </li>
+  </ul>
+</section>
