@@ -18,17 +18,19 @@
 - GitHub Actions でのデプロイ用 `.github/workflows/deploy.yml` を作成済み（まだ main に入っていない）。
 - 共有用プレビューは `npm run build:preview` で `dist-preview/` を作り（`_astro/`→`assets/`、相対リンク化）、Claude artifact（slug `4a545865-f380-404a-a50e-96859d305177`、URL https://claude.ai/artifact/ABMYTRhbJGcNzy8rkJtYo8）に `publish_files` の mode=replace で上げている。
 
-## 分類の考え方（4つの軸）
-「ゲーム・Webフロント・ハードウェア・モデル・マネジメント・ハッカソン・卒業研究」のように種類の違う分類を1本のタグ列にすると検索が濁るので、軸を分けている。語彙は `src/content/taxonomy.yaml` が正本。同じ軸内は OR、軸をまたぐと AND。1作品しか使わない値は作らず `tech`（自由タグ、キーワード検索のみ）に落とす。
+## 分類の考え方（3つの軸）
+「ゲーム・Webフロント・ハードウェア・モデル・マネジメント・ハッカソン・卒業研究」のように種類の違う分類を1本のタグ列にすると検索が濁るので、軸を分けている。語彙は `src/content/taxonomy.yaml` が正本。同じ軸の中は OR、軸をまたぐと AND。以前は公開状況も含む4軸で、分野がタブだった。
 
 | 軸 | 問い | 値 |
 |---|---|---|
-| field 分野 | 何を作ったか | game / web / hardware / installation / cg / research |
-| role 担当 | 自分は何をしたか | planner / director / client / frontend / backend / hardware / modeler |
-| context 作った場 | どこで作ったか | hackathon / exhibition / lab / club / personal / work |
-| status 公開状況 | いま触れるか | playable / released / wip / archived |
+| role 担当 | 自分は何をしたか | client / frontend / backend / hardware / modeler / director / planner |
+| field 分野 | 何を作ったか | game / web / hardware / installation / cg |
+| context 作った場 | どこで作ったか | hackathon / exhibition / research / club / personal / work |
 
-一覧では field だけを常時見えるタブにし、残り3軸は「さらに絞り込む」に入れている。
+- 一覧では role だけを常時見えるタブにし、残り2軸は「さらに絞り込む」に入れている。担当ごとの件数が「何ができる人か」の紹介を兼ねるため。
+- 研究は「何を」ではなく「どこで」の話なので、field ではなく context に置く。
+- 1作品しかない値も作ってよい。0件の値は画面にもページにも出ない。
+- status（公開状況）は作品ページに表示するだけで、絞り込みには使わない。
 
 ## 主要ファイル
 - `src/lib/data.ts` … 取得・集計・ラベル・`SITE`（名前/肩書き/タグライン/SNS）・`workColor`/`inkOn`（地色に載せる文字色）/`primaryLink`
