@@ -85,7 +85,7 @@ time, .figures dd, .n { font-variant-numeric: tabular-nums; }
 .hero-copy { display: grid; gap: 20px; max-width: min(56%, 700px); }
 .hero-job { font-size: clamp(36px, 4.4vw, 64px); font-weight: 800; line-height: 1.25; letter-spacing: -.02em; word-break: auto-phrase; }
 .hero-job span { display: block; }
-.hero-copy > p { max-width: 36em; }
+.hero-copy > p { max-width: 36em; text-wrap: balance; }
 .hero-copy > .hero-job { max-width: none; }
 .hero-copy a { white-space: nowrap; }
 .hero-social { display: flex; gap: 24px; font-weight: 700; }
