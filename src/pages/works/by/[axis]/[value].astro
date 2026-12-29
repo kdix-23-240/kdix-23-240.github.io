@@ -15,13 +15,14 @@ const works = getWorks().filter((w) => { const v = pick(w); return Array.isArray
 const others = values(axis).map((o) => ({ ...o, n: getWorks().filter((w) => { const v = pick(w); return Array.isArray(v) ? v.includes(o.key) : v === o.key; }).length })).filter((o) => o.n > 0);
 ---
 <Base title={`${AXIS_LABEL[axis]}: ${label(axis, value)}`} description={`${label(axis, value)} の作品 ${works.length} 件`}>
-  <p class="crumb"><a href="/">← 作品一覧</a></p>
-  <section class="hero hero--sub">
-    <div class="stage"><span class="stage-no">01</span><span class="stage-code">QUEST LOG / {AXIS_LABEL[axis]}</span><h1>{label(axis, value)}<small>{works.length} 件</small></h1></div>
-    <nav class="tabs tabs--links" aria-label={`他の${AXIS_LABEL[axis]}`}>
-      <a href="/">すべて</a>
+  <section class="band by-band">
+    <div class="wrap"><h1>{label(axis, value)}</h1><p>{AXIS_LABEL[axis]}で絞り込んだ作品 {works.length}件</p></div>
+  </section>
+  <div class="wrap works">
+    <nav class="tabs tabs-links" aria-label={`他の${AXIS_LABEL[axis]}`}>
+      <a href="/">すべて<span class="n">{getWorks().length}</span></a>
       {others.map((o) => <a href={`/works/by/${axis}/${o.key}/`} aria-current={o.key === value ? 'page' : undefined}>{o.label}<span class="n">{o.n}</span></a>)}
     </nav>
-  </section>
-  {works.length ? <WorkList works={works} /> : <div class="empty"><p>該当する作品はまだありません。</p></div>}
+    {works.length ? <WorkList works={works} heading="h2" /> : <div class="empty"><p>該当する作品はまだありません。</p></div>}
+  </div>
 </Base>

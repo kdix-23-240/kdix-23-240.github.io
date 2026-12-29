@@ -34,10 +34,10 @@ const groups: Group[] = [...axes.map(toGroup), ...extra];
     </div>
     <div class="filter-tools">
       <button type="button" class="btn btn-more" data-toggle-more aria-expanded="false" aria-controls="filter-more">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 3h14v1.6H1zM3.5 7.2h9v1.6h-9zM6 11.4h4V13H6z"/></svg><span class="t-long">さらに絞り込む</span><span class="t-short">絞り込む</span><span class="n" data-more-count></span>
+        さらに絞り込む<span class="n" data-more-count></span>
       </button>
       {sort.length > 0 && (
-        <label class="sort sort--bar"><span class="visually-hidden">並び替え</span>
+        <label class="sort"><span class="visually-hidden">並び替え</span>
           <select name="sort">{sort.map((s) => <option value={s.value}>{s.label}</option>)}</select>
         </label>
       )}
@@ -61,12 +61,6 @@ const groups: Group[] = [...axes.map(toGroup), ...extra];
         </div>
       </fieldset>
     ))}
-    {sort.length > 0 && (
-      <div class="field sort--panel">
-        <label for="sort-panel">並び替え</label>
-        <select id="sort-panel" name="sort">{sort.map((s) => <option value={s.value}>{s.label}</option>)}</select>
-      </div>
-    )}
     <div class="filter-foot">
       <button type="button" class="btn btn-primary" data-close-more><span data-count-label>{total}{unit}を表示</span></button>
       <button type="button" class="btn-link" id="filter-reset">条件をすべて解除</button>
@@ -91,7 +85,7 @@ const groups: Group[] = [...axes.map(toGroup), ...extra];
     const empty = document.querySelector<HTMLElement>('#result-empty');
     const active = document.querySelector<HTMLElement>('#active-filters');
     const sortSels = [...form.querySelectorAll<HTMLSelectElement>('select[name=sort]')];
-    const sortSel = sortSels[0] ?? null; // 画面幅で見える方が違うだけで中身は同じ。常に同期させる。
+    const sortSel = sortSels[0] ?? null;
     const more = form.querySelector<HTMLElement>('#filter-more')!;
     const moreBtn = form.querySelector<HTMLButtonElement>('[data-toggle-more]')!;
     const moreCount = form.querySelector<HTMLElement>('[data-more-count]')!;
@@ -127,7 +121,8 @@ const groups: Group[] = [...axes.map(toGroup), ...extra];
         const li = document.createElement('li');
         const b = document.createElement('button');
         b.type = 'button';
-        b.innerHTML = `${label}<span class="x" aria-hidden="true">×</span>`;
+        b.textContent = label; // label には URL から来た検索語も入るので HTML として扱わない
+        const x = document.createElement('span'); x.setAttribute('aria-hidden', 'true'); x.textContent = '×'; b.append(x);
         b.setAttribute('aria-label', `${label} を解除`);
         b.addEventListener('click', () => { onRemove(); apply(); });
         li.appendChild(b);
@@ -182,9 +177,10 @@ const groups: Group[] = [...axes.map(toGroup), ...extra];
     for (const a of axes) if (!inputs.some((b) => b.name === a && b.checked)) clearAxis(a);
     if (q) q.value = params.get('q') ?? '';
     if (params.get('sort')) sortSels.forEach((o) => (o.value = params.get('sort')!));
-    // 詳細条件が URL に入っていたらパネルを開いた状態で始める
     const setMore = (open: boolean) => { more.hidden = !open; moreBtn.setAttribute('aria-expanded', String(open)); };
-    setMore(inputs.some((b) => b.type === 'checkbox' && b.checked) || !!(q && q.value));
+    // パネルは一覧に重なって開くので、外側のクリックと Esc で閉じる
+    document.addEventListener('click', (e) => { if (!more.hidden && !form.contains(e.target as Node)) setMore(false); });
+    form.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !more.hidden) { setMore(false); moreBtn.focus(); } });
 
     form.addEventListener('input', () => apply());
     form.addEventListener('submit', (e) => { e.preventDefault(); apply(); setMore(false); });

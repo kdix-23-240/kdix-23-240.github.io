@@ -1,0 +1,12 @@
+---
+/** 作品の絵を、その作品の色の台紙に載せる。縦横比がばらばらでも切り抜かない。絵が無い作品は題名を組む。 */
+import { Image } from 'astro:assets';
+import { workStyle, type Work } from '../lib/data';
+interface Props { work: Work; width?: number; eager?: boolean; alt?: string }
+const { work: w, width = 960, eager = false, alt = '' } = Astro.props;
+---
+<div class="plate" style={workStyle(w)}>
+  {w.data.cover
+    ? <Image src={w.data.cover} alt={alt} width={Math.min(width, w.data.cover.width)} loading={eager ? 'eager' : 'lazy'} />
+    : <span class="plate-title" aria-hidden="true">{w.data.title}</span>}
+</div>

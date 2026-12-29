@@ -87,18 +87,31 @@ export const LINK_LABEL: Record<string, string> = {
   play: '遊ぶ', video: '動画を見る', repo: 'GitHub', article: '記事を読む', site: '公式サイト', other: 'リンク',
 };
 
-/** 作品のテーマ色（未設定ならサイトのアクセント色） */
-export const ACCENT = '#EE4429';
-export const workColor = (w: Work) => w.data.color ?? ACCENT;
+/** サイトの地の色。黄色は「受賞」の印にも使う */
+export const GROUND = '#FFD500';
+export const INK = '#17150F';
+/** パッケージの色（未設定なら墨色） */
+export const workColor = (w: Work) => w.data.color ?? INK;
+
+const luminance = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a: string, b: string) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+/** その色の上に置く文字色。白で 4.5:1 を満たせば白、だめなら読みやすい方 */
+export const inkOn = (bg: string) => (contrast(bg, '#ffffff') >= 4.5 || contrast(bg, '#ffffff') > contrast(bg, INK) ? '#ffffff' : INK);
+export const workStyle = (w: Work) => `--c:${workColor(w)};--on:${inkOn(workColor(w))}`;
 export const codename = (w: Work) => w.data.codename ?? w.id.toUpperCase();
-/** 2桁のゼロ埋め番号（作品の通し番号・セクション番号に使う） */
-export const nn = (i: number) => String(i).padStart(2, '0');
 
 export const SITE = {
   name: '三上 晃英',
   nameEn: 'Akihide Mikami',
   alias: 'KASHU',
-  title: 'PLAYING DIRECTOR / GAME CLIENT',
+  title: 'Playing Director / Game Client',
+  founder: 'Founder of kitbucket',
   tagline: 'ゲームを中心に、Web・ハードウェアも作っています。これまでの作品と実績をまとめたページです。',
   social: [
     { label: 'GitHub', url: 'https://github.com/kdix-23-240' },

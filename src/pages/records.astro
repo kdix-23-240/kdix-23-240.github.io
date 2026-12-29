@@ -1,66 +1,86 @@
 ---
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Filter from '../components/Filter.astro';
-import { getRecords, getWorks, stats, label, fmtYM, workColor } from '../lib/data';
+import Figures from '../components/Figures.astro';
+import { getRecords, getWorks, stats, label, fmtYM, workStyle, type Rec } from '../lib/data';
 const recs = getRecords();
 const s = stats();
-const titleOf = new Map(getWorks().map((w) => [w.id, w.data.title]));
-const colorOf = new Map(getWorks().map((w) => [w.id, workColor(w)]));
+const workOf = new Map(getWorks().map((w) => [w.id, w]));
 const years = [...new Set(recs.map((r) => r.data.date.slice(0, 4)))].sort().reverse();
 const byYear = years.map((y) => ({ y, items: recs.filter((r) => r.data.date.startsWith(y)) }));
-const count = (fn: (r: typeof recs[number]) => boolean) => recs.filter(fn).length;
+const count = (fn: (r: Rec) => boolean) => recs.filter(fn).length;
 const counts = {
   kind: Object.fromEntries(['hackathon', 'exhibition', 'contest', 'work', 'talk', 'organize'].map((k) => [k, count((r) => r.data.kind === k)])),
   result: Object.fromEntries(['award', 'finalist', 'entry'].map((k) => [k, count((r) => r.data.result === k)])),
 };
+
+// 月ごとの積み木。1個 = 1イベント。最初の月から最後の月まで、記録の無い月も空けて並べる。
+const ymOf = (r: Rec) => r.data.date.slice(0, 7);
+const first = ymOf(recs[recs.length - 1]); const last = ymOf(recs[0]);
+const months: { ym: string; y: string; m: number; items: Rec[] }[] = [];
+for (let [y, m] = first.split('-').map(Number); ; m === 12 ? (y++, (m = 1)) : m++) {
+  const ym = `${y}-${String(m).padStart(2, '0')}`;
+  const rank = (r: Rec) => (r.data.result === 'award' ? 0 : r.data.result === 'finalist' ? 1 : 2);
+  months.push({ ym, y: String(y), m, items: recs.filter((r) => ymOf(r) === ym).sort((a, b) => rank(a) - rank(b)) });
+  if (ym >= last) break;
+}
 ---
 <Base title="実績" description={`出場 ${s.entered} 回・受賞 ${s.awards} 件の時系列`}>
-  <section class="hero hero--sub">
-    <div class="stage"><span class="stage-no">02</span><span class="stage-code">TROPHIES</span><h1>実績<small>新しい順</small></h1></div>
-    <p class="stats">
-      <span>出場 <b>{s.entered}</b> イベント</span>
-      <span>受賞 <b>{s.awards}</b></span>
-      <span>決勝進出 <b>{s.finalist}</b></span>
-    </p>
+  <section class="band records-band">
+    <div class="wrap">
+      <div class="records-head"><h1>実績</h1><Figures works={false} /></div>
+      <p class="key"><span><i class="block award"></i>受賞</span><span><i class="block finalist"></i>決勝進出</span><span><i class="block"></i>出場・展示</span><span>1個が1イベント</span></p>
+      <div class="stack" role="img" aria-label={`${fmtYM(first)}から${fmtYM(last)}までの月ごとの出場と受賞。内訳は下の表にあります。`}>
+        {months.map((mo) => (
+          <div>{mo.items.map((r) => <i class={`block ${r.data.result ?? ''}`} title={`${fmtYM(r.data.date)} ${r.data.event}${r.data.title ? ` ${r.data.title}` : ''}`}></i>)}</div>
+        ))}
+      </div>
+    </div>
+    <div class="stack-axis" aria-hidden="true"><div class="wrap">
+      {months.map((mo, i) => <span>{mo.m}{(i === 0 || mo.m === 1) && <b>{mo.y}</b>}</span>)}
+    </div></div>
   </section>
 
-  <Filter
-    primary="result"
-    axes={['kind']}
-    counts={counts}
-    total={recs.length}
-    extra={[{ name: 'year', label: '年', options: years.map((y) => ({ key: y, label: `${y}年`, count: recs.filter((r) => r.data.date.startsWith(y)).length })) }]}
-  />
+  <div class="wrap records">
+    <Filter
+      primary="result"
+      axes={['kind']}
+      counts={counts}
+      total={recs.length}
+      extra={[{ name: 'year', label: '年', options: years.map((y) => ({ key: y, label: `${y}年`, count: recs.filter((r) => r.data.date.startsWith(y)).length })) }]}
+    />
 
-  {byYear.map(({ y, items }) => (
-    <section class="year-group reveal" data-group>
-      <div class="year-head"><h2 class="year-num">{y}</h2><span class="muted">{items.length} 件 · 受賞 {items.filter((r) => r.data.result === 'award').reduce((n, r) => n + r.data.count, 0)}</span></div>
-      <div class="table-wrap">
+    {byYear.map(({ y, items }) => (
+      <section class="year" data-group aria-labelledby={`y${y}`}>
+        <h2 id={`y${y}`}>{y}</h2>
         <table>
-          <thead><tr><th scope="col">日付</th><th scope="col">イベント</th><th scope="col">種別</th><th scope="col">結果</th><th scope="col">作品</th></tr></thead>
+          <thead><tr><th scope="col">日付</th><th scope="col">結果</th><th scope="col">イベント</th><th scope="col">種別</th><th scope="col">作品</th></tr></thead>
           <tbody>
-            {items.map((r) => (
-              <tr
-                data-row
-                data-kind={r.data.kind}
-                data-result={r.data.result ?? ''}
-                data-year={r.data.date.slice(0, 4)}
-                data-text={[r.data.event, r.data.title, r.data.work ? titleOf.get(r.data.work) : ''].join(' ')}
-              >
-                <td class="nowrap"><time datetime={r.data.date}>{fmtYM(r.data.date)}</time></td>
-                <td>{r.data.event}</td>
-                <td class="nowrap">{label('kind', r.data.kind)}</td>
-                <td><div class="result-cell">
-                  {r.data.result && <span class={`badge badge-${r.data.result}`}>{r.data.result === 'award' && '★ '}{label('result', r.data.result)}{r.data.count > 1 ? ` ×${r.data.count}` : ''}{r.data.tier === 'national' && <small>全国</small>}</span>}
-                  {r.data.title && <b>{r.data.title}</b>}
-                </div></td>
-                <td>{r.data.work ? <a href={`/works/${r.data.work}/`} data-color={colorOf.get(r.data.work)}>{titleOf.get(r.data.work)}</a> : <span class="muted">—</span>}</td>
-              </tr>
-            ))}
+            {items.map((r) => {
+              const w = r.data.work ? workOf.get(r.data.work) : undefined;
+              return (
+                <tr
+                  data-row
+                  data-kind={r.data.kind}
+                  data-result={r.data.result ?? ''}
+                  data-year={r.data.date.slice(0, 4)}
+                  data-text={[r.data.event, r.data.title, w?.data.title ?? ''].join(' ')}
+                >
+                  <td class="t-date"><time datetime={r.data.date}>{fmtYM(r.data.date)}</time></td>
+                  <td class="t-result">
+                    {r.data.title ? <span class={r.data.result ? `mark mark-${r.data.result}` : undefined}>{r.data.title}</span> : <span class="quiet">{label('result', r.data.result)}</span>}
+                  </td>
+                  <td class="t-event">{r.data.event}{r.data.tier === 'national' && '（全国）'}</td>
+                  <td class="t-kind">{label('kind', r.data.kind)}</td>
+                  <td class="t-work">{w && <a href={`/works/${w.id}/`} style={workStyle(w)}><i>{w.data.cover && <Image src={w.data.cover} alt="" width={128} height={96} />}</i>{w.data.title}</a>}</td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
-      </div>
-    </section>
-  ))}
-  <div class="empty" id="result-empty" hidden><p class="hud">NO RESULT</p><p>この条件に合う実績はありません。</p><a class="btn" href="?" id="result-reset">条件を解除して全件を見る</a></div>
+      </section>
+    ))}
+    <div class="empty" id="result-empty" hidden><p>この条件に合う実績はありません。</p><a class="btn" href="?" id="result-reset">条件を解除して全件を見る</a></div>
+  </div>
 </Base>

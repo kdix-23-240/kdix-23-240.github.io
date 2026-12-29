@@ -1,0 +1,29 @@
+---
+/**
+ * 作品の棚。ゲーム屋の棚と同じで、代表作（featured 2 以上）は表紙を見せ、ほかは背表紙で並べる。
+ * 題名・色・受賞数はすべて作品データと records.yaml から出す。並びは一覧の「おすすめ順」と同じ。
+ */
+import { Image } from 'astro:assets';
+import { getWorks, recordsForWork, awardSummary, workStyle } from '../lib/data';
+interface Props { current?: string; label?: string }
+const { current, label = '作品の棚' } = Astro.props;
+const works = getWorks();
+const awardsOf = (id: string) => awardSummary(recordsForWork(id)).awards;
+---
+<nav class="shelf" aria-label={label}>
+  <ul>
+    {works.map((w, i) => {
+      const n = awardsOf(w.id);
+      const front = w.data.featured >= 2 && w.data.cover;
+      return (
+        <li class={front ? 'front' : 'spine'} style={`${workStyle(w)};--i:${i}`}>
+          <a href={`/works/${w.id}/`} aria-current={w.id === current ? 'page' : undefined}>
+            {front && <Image src={w.data.cover!} alt="" width={480} loading="eager" />}
+            <span class:list={['name', { long: w.data.title.length > 9 }]}>{w.data.title}</span>
+            {n > 0 && <span class="won">受賞<b>{n}</b></span>}
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</nav>

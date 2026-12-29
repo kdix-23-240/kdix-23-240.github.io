@@ -2,94 +2,79 @@
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import { getWorks, label, periodLabel, recordsForWork, fmtYM, LINK_LABEL, AXIS_LABEL, primaryLink, workColor, codename, nn } from '../../lib/data';
+import Shelf from '../../components/Shelf.astro';
+import { getWorks, label, periodLabel, recordsForWork, fmtYM, LINK_LABEL, AXIS_LABEL, primaryLink, workColor, inkOn } from '../../lib/data';
 
 export async function getStaticPaths() {
   const all = getWorks();
-  return all.map((w, i) => ({ params: { id: w.id }, props: { work: w, index: i + 1, prev: all[i - 1] ?? null, next: all[i + 1] ?? null } }));
+  return all.map((w, i) => ({ params: { id: w.id }, props: { work: w, prev: all[i - 1] ?? null, next: all[i + 1] ?? null } }));
 }
-const { work: w, index, prev, next } = Astro.props;
+const { work: w, prev, next } = Astro.props;
 const { Content } = await render(w);
 const recs = recordsForWork(w.id);
-const related = getWorks().filter((o) => o.id !== w.id && o.data.field.some((f) => w.data.field.includes(f))).slice(0, 4);
 const primary = primaryLink(w);
+const links = [...w.data.links].sort((a, b) => Number(b === primary) - Number(a === primary));
 const linkText = (l: typeof w.data.links[number]) => ['site', 'article', 'other'].includes(l.kind) && l.label && l.label !== LINK_LABEL[l.kind] ? `${LINK_LABEL[l.kind]}（${l.label}）` : LINK_LABEL[l.kind];
 ---
-<Base title={w.data.title} description={w.data.summary} theme={workColor(w)}>
-  <p class="crumb"><a href="/">← 作品一覧</a></p>
-  <div class="detail">
-    <div class="detail-main">
-      <p class="eyebrow"><span class="eyebrow-line"></span>QUEST {nn(index)} ── {codename(w)}</p>
-      <h1>{w.data.title}</h1>
-      <p class="lead">{w.data.summary}</p>
-      {w.data.links.length > 0 && (
-        <div class="actions">
-          {w.data.links.map((l) => (
-            <a class={`btn btn-lg${l === primary ? ' btn-primary' : ''}`} href={l.url} target="_blank" rel="noopener">
-              {linkText(l)} ↗
-            </a>
-          ))}
-        </div>
-      )}
-      {w.data.cover && <div class="cover-frame"><span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span><Image class="cover" src={w.data.cover} alt={`${w.data.title} のタイトル画像`} width={1200} /></div>}
-
-      <section class="section">
-        <div class="prose"><Content /></div>
-      </section>
-
-      {w.data.shots.length > 0 && (
-        <section class="section">
-          <h2>画面</h2>
-          <ul class="shots">{w.data.shots.map((s) => <li><Image src={s} alt={`${w.data.title} のプレイ画面`} width={720} /></li>)}</ul>
-        </section>
-      )}
+<Base title={w.data.title} description={w.data.summary} ground={workColor(w)} on={inkOn(workColor(w))}>
+  <section class="band detail-band">
+    <div class:list={['wrap', { 'no-art': !w.data.cover }]}>
+      <div class="detail-head">
+        <h1>{w.data.title}</h1>
+        <p>{w.data.summary}</p>
+        {links.length > 0 && (
+          <div class="detail-links">
+            {links.map((l) => <a class:list={['btn', { 'btn-solid': l === primary }]} href={l.url} target="_blank" rel="noopener">{linkText(l)}</a>)}
+          </div>
+        )}
+      </div>
+      {w.data.cover && <Image class="detail-cover" src={w.data.cover} alt={`${w.data.title} のタイトル画像`} width={Math.min(1200, w.data.cover.width)} loading="eager" />}
     </div>
+  </section>
 
-    <aside class="detail-aside" aria-label="基本情報と実績">
-      <div class="card">
-        <h2><span class="hud">TROPHIES</span> この作品の実績</h2>
-        {recs.length ? (
-          <ul class="rec-list">
+  <div class="wrap detail">
+    <aside aria-label="実績と基本情報">
+      {recs.length > 0 && (
+        <section>
+          <h2>この作品の実績</h2>
+          <ul class="wins">
             {recs.map((r) => (
               <li>
-                <time datetime={r.data.date}>{fmtYM(r.data.date)}</time>
-                <div>
-                  {r.data.result && <span class={`badge badge-${r.data.result}`}>{r.data.result === 'award' && '★ '}{label('result', r.data.result)}{r.data.tier === 'national' && <small>全国</small>}</span>}
-                  {r.data.event}{r.data.title && <><br /><b>{r.data.title}</b></>}
-                </div>
+                {r.data.title && <span class={r.data.result ? `mark mark-${r.data.result}` : undefined}>{r.data.title}</span>}
+                <span class="wins-at">{r.data.event}{r.data.tier === 'national' && '（全国）'}{!r.data.title && r.data.result && ` ${label('result', r.data.result)}`} <time datetime={r.data.date}>{fmtYM(r.data.date)}</time></span>
               </li>
             ))}
           </ul>
-        ) : <p class="muted" style="margin:0">受賞・出場の記録はありません。</p>}
-      </div>
-      <div class="card">
-        <h2><span class="hud">STATUS</span> 基本情報</h2>
+        </section>
+      )}
+      <section>
+        <h2>基本情報</h2>
         <dl class="facts">
           <dt>期間</dt><dd>{periodLabel(w)}</dd>
+          <dt>人数</dt><dd>{w.data.team.size === 1 ? '個人制作' : `${w.data.team.size}人`}</dd>
+          <dt>自分の担当</dt><dd>{w.data.team.mine ?? w.data.role.map((k) => label('role', k)).join('、')}</dd>
+          <dt>技術</dt><dd>{w.data.tech.join('、')}</dd>
           <dt>{AXIS_LABEL.status}</dt><dd>{label('status', w.data.status)}</dd>
           <dt>{AXIS_LABEL.context}</dt><dd><a href={`/works/by/context/${w.data.context}/`}>{label('context', w.data.context)}</a></dd>
-          <dt>{AXIS_LABEL.field}</dt><dd class="chips">{w.data.field.map((k) => <a class="chip" href={`/works/by/field/${k}/`}>{label('field', k)}</a>)}</dd>
-          <dt>{AXIS_LABEL.role}</dt><dd class="chips">{w.data.role.map((k) => <a class="chip" href={`/works/by/role/${k}/`}>{label('role', k)}</a>)}</dd>
-          <dt>チーム</dt><dd>{w.data.team.size === 1 ? '個人制作' : `${w.data.team.size}人`}{w.data.team.mine && <><br /><small class="muted">自分の担当: {w.data.team.mine}</small></>}</dd>
-          <dt>技術</dt><dd>{w.data.tech.join(' · ')}</dd>
+          <dt>{AXIS_LABEL.field}</dt><dd>{w.data.field.map((k) => <a href={`/works/by/field/${k}/`}>{label('field', k)}</a>)}</dd>
+          <dt>{AXIS_LABEL.role}</dt><dd>{w.data.role.map((k) => <a href={`/works/by/role/${k}/`}>{label('role', k)}</a>)}</dd>
         </dl>
-      </div>
+      </section>
     </aside>
+    <div class="prose">
+      <Content />
+      {w.data.shots.map((s) => <figure><Image src={s} alt={`${w.data.title} の画面`} width={1360} /></figure>)}
+    </div>
   </div>
 
-  <nav class="pager" aria-label="前後の作品">
-    {prev ? <a class="prev" href={`/works/${prev.id}/`} data-color={workColor(prev)} style={`--c:${workColor(prev)}`}><span class="k">← 前の作品</span><b>{prev.data.title}</b></a> : <span />}
-    {next ? <a class="next" href={`/works/${next.id}/`} data-color={workColor(next)} style={`--c:${workColor(next)}`}><span class="k">次の作品 →</span><b>{next.data.title}</b></a> : <span />}
-  </nav>
-
-  {related.length > 0 && (
-    <section class="section">
-      <div class="section-head"><h2>同じ分野の作品</h2><a href="/">すべての作品 →</a></div>
-      <ul class="related">
-        {related.map((o) => (
-          <li><a href={`/works/${o.id}/`} data-color={workColor(o)} style={`--c:${workColor(o)}`}>{o.data.cover ? <Image src={o.data.cover} alt="" width={440} height={248} /> : <div class="ph"><span class="hud">{codename(o)}</span></div>}<span>{o.data.title}</span></a></li>
-        ))}
-      </ul>
-    </section>
-  )}
+  <section class="shelf-band">
+    <div class="wrap shelf-head">
+      <h2>ほかの作品</h2>
+      <p>
+        {prev && <a href={`/works/${prev.id}/`} rel="prev">前: {prev.data.title}</a>}
+        {next && <a href={`/works/${next.id}/`} rel="next">次: {next.data.title}</a>}
+      </p>
+    </div>
+    <Shelf current={w.id} label="ほかの作品" />
+  </section>
 </Base>
