@@ -1,44 +1,24 @@
 ---
-import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Filter from '../components/Filter.astro';
-import Shelf from '../components/Shelf.astro';
 import WorkList from '../components/WorkList.astro';
-import { getWorks, shelfWorks, stats, usedValues, SITE, WORK_AXES } from '../lib/data';
-import me from '../assets/me-cutout.png';
+import { getWorks, usedValues, WORK_AXES } from '../lib/data';
 const works = getWorks();
-const s = stats();
 const [primary, ...axes] = WORK_AXES;
 const counts = Object.fromEntries(WORK_AXES.map((a) => [a, Object.fromEntries(usedValues(a).map((v) => [v.key, v.n]))]));
 ---
 <Base home>
-  <section class="hero">
-    <div class="wrap hero-in">
-      <h1><span class="hero-name">{SITE.name.replace(' ', '')}</span><span class="hero-en">{SITE.nameEn}</span></h1>
-      <div class="hero-copy">
-        <p class="hero-job">{SITE.headline.split('\n').map((l) => <span>{l}</span>)}</p>
-        <p>{SITE.tagline}ハッカソンや展示会などに{s.entered}回出て、<a href="/records/">{s.awards}の賞</a>を受けました。</p>
-        <p class="hero-social">{SITE.social.map((x) => <a href={x.url} rel="me noopener" target="_blank">{x.label}</a>)}</p>
-      </div>
-      <Image class="hero-me" src={me} alt={`${SITE.name}の写真`} width={730} loading="eager" fetchpriority="high" />
-    </div>
-    <Shelf works={shelfWorks()} label="主な作品" />
-  </section>
-
-  <section class="wrap works" id="works" aria-labelledby="works-h">
-    <h2 id="works-h">作ったもの</h2>
-    <Filter
-      primary={primary}
-      axes={axes}
-      counts={counts}
-      total={works.length}
-      sort={[{ value: 'featured', label: 'おすすめ順' }, { value: 'newest', label: '新しい順' }, { value: 'awards', label: '受賞の多い順' }, { value: 'oldest', label: '古い順' }]}
-    />
-    <noscript><p>JavaScript が無効のため絞り込みは使えませんが、全件が以下に並んでいます。担当ごとの固定ページは <a href="/works/by/role/client/">こちら</a>。</p></noscript>
-    <WorkList works={works} sortable />
-    <div class="empty" id="result-empty" hidden>
-      <p>この条件に合う作品はありません。</p>
-      <a class="btn" href="?" id="result-reset">条件を解除して全件を見る</a>
-    </div>
-  </section>
+  <Filter
+    slot="side"
+    primary={primary}
+    axes={axes}
+    counts={counts}
+    total={works.length}
+    sort={[{ value: 'featured', label: 'おすすめ順' }, { value: 'newest', label: '新しい順' }, { value: 'awards', label: '受賞の多い順' }, { value: 'oldest', label: '古い順' }]}
+  />
+  <WorkList works={works} sortable />
+  <div class="empty" id="result-empty" hidden>
+    <p>この条件に合う作品はありません。</p>
+    <a href="?" id="result-reset">すべての作品を見る</a>
+  </div>
 </Base>

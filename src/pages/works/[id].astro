@@ -2,80 +2,43 @@
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
-import Shelf from '../../components/Shelf.astro';
-import { getWorks, label, periodLabel, recordsForWork, fmtYM, LINK_LABEL, AXIS_LABEL, primaryLink, workColor, inkOn } from '../../lib/data';
+import WorkList from '../../components/WorkList.astro';
+import { getWorks, label, periodLabel, recordsForWork, fmtYM, sceneOf, LINK_LABEL, AXIS_LABEL, type WorkAxis } from '../../lib/data';
 
 export async function getStaticPaths() {
   const all = getWorks();
-  // 「ほかの作品」は並び順で次に来る4つ（最後まで来たら先頭に戻る）
-  return all.map((w, i) => ({ params: { id: w.id }, props: { work: w, others: [1, 2, 3, 4].map((n) => all[(i + n) % all.length]) } }));
+  // 「ほかの作品」は並び順で次に来る3つ（最後まで来たら先頭に戻る）
+  return all.map((w, i) => ({ params: { id: w.id }, props: { work: w, others: [1, 2, 3].map((n) => all[(i + n) % all.length]) } }));
 }
 const { work: w, others } = Astro.props;
 const { Content } = await render(w);
 const recs = recordsForWork(w.id);
-const primary = primaryLink(w);
-const links = [...w.data.links].sort((a, b) => Number(b === primary) - Number(a === primary));
-const linkText = (l: typeof w.data.links[number]) => ['site', 'article', 'other'].includes(l.kind) && l.label && l.label !== LINK_LABEL[l.kind] ? `${LINK_LABEL[l.kind]}（${l.label}）` : LINK_LABEL[l.kind];
+const main = sceneOf(w);
+// 冒頭で見せた絵は下で繰り返さない
+const shots = [w.data.cover, ...w.data.shots].filter((s) => s && s.src !== main?.src) as NonNullable<typeof main>[];
+const linkText = (l: typeof w.data.links[number]) => (['site', 'article', 'other'].includes(l.kind) && l.label && l.label !== LINK_LABEL[l.kind] ? `${LINK_LABEL[l.kind]}（${l.label}）` : LINK_LABEL[l.kind]);
+const axisLinks = (axis: WorkAxis) => [w.data[axis]].flat().map((k) => ({ href: `/works/by/${axis}/${k}/`, text: label(axis, k) }));
 ---
-<Base title={w.data.title} description={w.data.what} ground={workColor(w)} on={inkOn(workColor(w))}>
-  <section class="band detail-band">
-    <div class:list={['wrap', { 'no-art': !w.data.cover }]}>
-      <div class="detail-head">
-        <h1><span>{w.data.title}</span>{w.data.what}</h1>
-        {links.length > 0 && (
-          <div class="detail-links">
-            {links.map((l) => <a class:list={['btn', { 'btn-solid': l === primary }]} href={l.url} target="_blank" rel="noopener">{linkText(l)}</a>)}
-          </div>
-        )}
-      </div>
-      {w.data.cover && <Image class="detail-cover" src={w.data.cover} alt={`${w.data.title} のタイトル画像`} width={Math.min(1200, w.data.cover.width)} loading="eager" />}
-    </div>
-  </section>
-
-  <div class="wrap detail">
-    <dl class="did">
-      <div><dt>自分の担当</dt><dd>{w.data.team.mine ?? w.data.role.map((k) => label('role', k)).join('、')}{w.data.team.size > 1 && `（${w.data.team.size}人チーム）`}</dd></div>
+<Base title={w.data.title} description={w.data.what}>
+  <article class="detail">
+    <h1>{w.data.title}<span>{w.data.what}</span></h1>
+    {main && <Image class="main-shot" src={main} alt={`${w.data.title} の画面`} widths={[640, 1000, 1600]} sizes="(max-width: 800px) 100vw, 900px" loading="eager" />}
+    <dl class="facts">
+      <div><dt>担当</dt><dd>{w.data.team.mine ?? w.data.role.map((k) => label('role', k)).join('、')}</dd></div>
       <div><dt>やったこと</dt><dd>{w.data.did}</dd></div>
       <div><dt>技術</dt><dd>{w.data.tech.join('、')}</dd></div>
+      <div><dt>人数</dt><dd>{w.data.team.size === 1 ? '1人' : `${w.data.team.size}人`}</dd></div>
+      <div><dt>期間</dt><dd>{periodLabel(w)}</dd></div>
+      {recs.length > 0 && <div><dt>実績</dt><dd><ul>{recs.map((r) => <li>{r.data.title && <b>{r.data.title}</b>} {r.data.event}{!r.data.title && r.data.result && ` ${label('result', r.data.result)}`} <time datetime={r.data.date}>{fmtYM(r.data.date)}</time></li>)}</ul></dd></div>}
+      {w.data.links.length > 0 && <div><dt>リンク</dt><dd class="inline">{w.data.links.map((l) => <a href={l.url} target="_blank" rel="noopener">{linkText(l)}</a>)}</dd></div>}
+      <div><dt>分類</dt><dd class="inline">{(['role', 'field', 'context'] as const).flatMap(axisLinks).map((l) => <a href={l.href}>{l.text}</a>)}</dd></div>
+      <div><dt>{AXIS_LABEL.status}</dt><dd>{label('status', w.data.status)}</dd></div>
     </dl>
-    <aside aria-label="実績と基本情報">
-      {recs.length > 0 && (
-        <section>
-          <h2>この作品の実績</h2>
-          <ul class="wins">
-            {recs.map((r) => (
-              <li>
-                {r.data.title && <span class={r.data.result ? `mark mark-${r.data.result}` : undefined}>{r.data.title}</span>}
-                <span class="wins-at">{r.data.event}{r.data.tier === 'national' && '（全国）'}{!r.data.title && r.data.result && ` ${label('result', r.data.result)}`} <time datetime={r.data.date}>{fmtYM(r.data.date)}</time></span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <section>
-        <h2>基本情報</h2>
-        <dl class="facts">
-          <dt>期間</dt><dd>{periodLabel(w)}</dd>
-          <dt>人数</dt><dd>{w.data.team.size === 1 ? '個人制作' : `${w.data.team.size}人`}</dd>
-          <dt>{AXIS_LABEL.status}</dt><dd>{label('status', w.data.status)}</dd>
-          <dt>{AXIS_LABEL.context}</dt><dd><a href={`/works/by/context/${w.data.context}/`}>{label('context', w.data.context)}</a></dd>
-          <dt>{AXIS_LABEL.field}</dt><dd>{w.data.field.map((k) => <a href={`/works/by/field/${k}/`}>{label('field', k)}</a>)}</dd>
-          <dt>{AXIS_LABEL.role}</dt><dd>{w.data.role.map((k) => <a href={`/works/by/role/${k}/`}>{label('role', k)}</a>)}</dd>
-        </dl>
-      </section>
-    </aside>
-    <div class="prose">
-      <p class="catch">{w.data.summary}</p>
-      <Content />
-      {w.data.shots.map((s) => <figure><Image src={s} alt={`${w.data.title} の画面`} width={1360} /></figure>)}
-    </div>
-  </div>
-
-  <section class="shelf-band">
-    <div class="wrap shelf-head">
-      <h2>ほかの作品</h2>
-      <p><a href="/#works">すべての作品</a></p>
-    </div>
-    <Shelf works={others} label="ほかの作品" />
+    <div class="prose"><Content /></div>
+    {shots.map((s) => <Image class="shot" src={s} alt={`${w.data.title} の画像`} width={Math.min(1600, s.width)} />)}
+  </article>
+  <section class="others" aria-labelledby="others-h">
+    <h2 id="others-h">ほかの作品</h2>
+    <WorkList works={others} lazy />
   </section>
 </Base>

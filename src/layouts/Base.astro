@@ -1,16 +1,18 @@
 ---
+/** 全ページ共通の枠。左に顔・名前・絞り込み（side スロット）、右に中身。 */
+import { Image } from 'astro:assets';
 import '../styles/base.css';
-import { SITE, GROUND } from '../lib/data';
-/** ground: ページ上部の帯の色 / on: その上の文字色 */
-interface Props { title?: string; description?: string; ground?: string; on?: string; home?: boolean }
-const { title, description = SITE.tagline, ground = GROUND, on, home = false } = Astro.props;
+import { SITE } from '../lib/data';
+import me from '../assets/me.jpg';
+interface Props { title?: string; description?: string; home?: boolean }
+const { title, description = `${SITE.name}の作品と実績`, home = false } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} / ${SITE.nameEn}`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const path = Astro.url.pathname;
-const current = (p: string) => ((p === '/' ? path === '/' || path.startsWith('/works') : path.startsWith(p)) ? 'page' : undefined);
+const Name = home ? 'h1' : 'p';
 ---
 <!DOCTYPE html>
-<html lang="ja" style={`--ground:${ground}${on ? `;--on-ground:${on}` : ''}`}>
+<html lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -21,30 +23,31 @@ const current = (p: string) => ((p === '/' ? path === '/' || path.startsWith('/w
   <meta property="og:description" content={description} />
   <meta property="og:type" content="website" />
   <meta property="og:url" content={canonical} />
-  <meta name="theme-color" content={ground} />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=LINE+Seed+JP:wght@400;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;600&display=swap" rel="stylesheet" />
 </head>
-<body class={home ? 'home' : undefined}>
+<body>
   <a class="skip" href="#main">本文へ</a>
-  <header class="site-header">
-    <nav class="wrap" aria-label="サイト内">
-      {!home && <a class="brand" href="/">{SITE.name.replace(' ', '')}</a>}
-      <a href="/#works" aria-current={home ? undefined : current('/')}>作品</a>
-      <a href="/records/" aria-current={current('/records')}>実績</a>
-    </nav>
-  </header>
-  <main id="main"><slot /></main>
-  <slot name="after" />
-  <footer class="site-footer">
-    <div class="wrap">
-      <p><b>{SITE.name}</b><br />{SITE.nameEn} / {SITE.alias}<br />{SITE.title}<br />{SITE.founder}</p>
-      <ul>
-        {SITE.social.map((s) => <li><a href={s.url} rel="me noopener" target="_blank">{s.label}</a></li>)}
-        <li><a href="/2026/">以前のポートフォリオ（2026年版）</a></li>
-      </ul>
-    </div>
-  </footer>
+  <div class="layout">
+    <header class="side">
+      <div class="me">
+        <a class="face" href="/" tabindex="-1" aria-hidden="true"><Image src={me} alt="" width={440} loading="eager" /></a>
+        <div>
+          <Name class="name"><a href="/">{SITE.name}<span lang="en">{SITE.nameEn}</span></a></Name>
+          <nav aria-label="サイト内">
+            <a href="/" aria-current={path === '/' || path.startsWith('/works') ? 'page' : undefined}>作品</a>
+            <a href="/records/" aria-current={path.startsWith('/records') ? 'page' : undefined}>実績</a>
+          </nav>
+        </div>
+      </div>
+      <slot name="side" />
+    </header>
+    <main id="main"><slot /></main>
+    <footer>
+      {SITE.social.map((s) => <a href={s.url} rel="me noopener" target="_blank">{s.label}</a>)}
+      <a href="/2026/">以前のサイト</a>
+    </footer>
+  </div>
 </body>
 </html>

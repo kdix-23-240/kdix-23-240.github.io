@@ -1,8 +1,6 @@
 ---
 title: TalkScope
 codename: TALKSCOPE
-color: '#2563eb'
-summary: 発表中の会話を「バブル」で可視化 ── 音声解析×物理シミュレーションの発表補助Webアプリ
 what: 発表中の言葉をその場で見せるWebアプリ
 did: フロントを1人で実装。React 19 と TypeScript をクリーンアーキテクチャで構成し、API の型定義を先に固めて3人で並行開発。
 period:

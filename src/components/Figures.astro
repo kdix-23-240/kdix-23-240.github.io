@@ -1,9 +1,0 @@
----
-/** 作品数・受賞数など。数字は必ず stats() から出す。 */
-import { stats } from '../lib/data';
-interface Props { works?: boolean }
-const { works = true } = Astro.props;
-const s = stats();
-const items = [...(works ? [['作品', s.works]] : []), ['受賞', s.awards], ['決勝進出', s.finalist], ['出場', s.entered]];
----
-<dl class="figures">{items.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>

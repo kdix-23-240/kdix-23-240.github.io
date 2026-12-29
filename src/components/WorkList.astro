@@ -1,51 +1,39 @@
 ---
 /**
- * 作品一覧。各行は同じ位置に同じ情報を置き、上下に見比べられるようにする。
- * 作品を知らない人が読む前提で、見出しは作品名ではなく「これは何か」。続けて、やったこと・担当・技術・評価を置く。
+ * 作品一覧。1件に出すのは、絵・これは何か・作品名と年・担当・受賞数だけ。どの作品も同じ順に置く。
+ * 見出しは、作品を知らない人にも分かるよう「これは何か」（what）にする。
  */
-import Plate from './Plate.astro';
-import { label, periodLabel, recordsForWork, awardSummary, LINK_LABEL, primaryLink, codename, type Work } from '../lib/data';
-interface Props { works: Work[]; sortable?: boolean; heading?: 'h2' | 'h3' }
-const { works, sortable = false, heading: H = 'h3' } = Astro.props;
-const rowText = (w: Work, awardTitles: string[]) => [w.data.title, codename(w), w.data.summary, w.data.what, w.data.did, w.data.team.mine ?? '', ...w.data.tech, ...awardTitles, w.id, ...w.data.field, ...w.data.role, w.data.context].join(' ');
+import { Image } from 'astro:assets';
+import { label, recordsForWork, awardSummary, sceneOf, yearOf, codename, type Work } from '../lib/data';
+interface Props { works: Work[]; sortable?: boolean; lazy?: boolean }
+const { works, sortable = false, lazy = false } = Astro.props;
 ---
-<ul class="work-list" id="work-list" data-sortable={sortable || undefined}>
+<ul class="works" id="work-list" data-sortable={sortable || undefined}>
   {works.map((w, i) => {
     const recs = recordsForWork(w.id);
     const { awards, finalist, national } = awardSummary(recs);
-    const won = recs.filter((r) => r.data.result === 'award' || r.data.result === 'finalist');
-    // 一覧では一番大きい評価（全国規模 → 受賞 → 新しい順）を1つだけ出し、残りは詳細ページへ
-    const top = [...won].sort((a, b) => Number(!!b.data.tier) - Number(!!a.data.tier) || Number(b.data.result === 'award') - Number(a.data.result === 'award'))[0];
-    const href = `/works/${w.id}/`;
-    const link = primaryLink(w);
+    const img = sceneOf(w);
     return (
       <li
         data-row
-        data-field={w.data.field.join(' ')}
         data-role={w.data.role.join(' ')}
+        data-field={w.data.field.join(' ')}
         data-context={w.data.context}
-        data-text={rowText(w, recs.map((r) => `${r.data.event} ${r.data.title ?? ''}`))}
+        data-text={[w.data.title, codename(w), w.data.what, w.data.did, w.data.team.mine ?? '', ...w.data.tech, ...recs.map((r) => `${r.data.event} ${r.data.title ?? ''}`), ...w.data.role.map((k) => label('role', k)), ...w.data.field.map((k) => label('field', k)), label('context', w.data.context)].join(' ')}
         data-sort-date={w.data.period.end ?? '9999-99'}
         data-sort-featured={w.data.featured}
         data-sort-awards={awards * 2 + finalist + (national ? 3 : 0)}
       >
-        <article class="work">
-          <a class="work-art" href={href} tabindex="-1" aria-hidden="true"><Plate work={w} eager={i < 1} /></a>
-          <div class="work-body">
-            <H class="work-title"><a href={href}>{w.data.what}</a></H>
-            <p class="work-name"><b>{w.data.title}</b><span>{w.data.team.size === 1 ? '個人制作' : `${w.data.team.size}人チーム`}</span><span>{periodLabel(w)}</span></p>
-            <p class="work-did">{w.data.did}</p>
-            <dl class="did">
-              <div><dt>担当</dt><dd>{w.data.team.mine ?? w.data.role.map((k) => label('role', k)).join('、')}</dd></div>
-              <div><dt>技術</dt><dd>{w.data.tech.join('、')}</dd></div>
-              {top && <div><dt>評価</dt><dd><span class={`mark mark-${top.data.result}`}>{top.data.event} {top.data.title}</span>{won.length > 1 && <span class="more">ほか{won.length - 1}件</span>}</dd></div>}
-            </dl>
-            <p class="work-links">
-              {link && <a class="btn btn-solid" href={link.url} target="_blank" rel="noopener" aria-label={`${w.data.title}: ${LINK_LABEL[link.kind]}（外部サイト）`}>{LINK_LABEL[link.kind]}</a>}
-              <a class="btn" href={href} aria-label={`${w.data.title} の詳細`}>詳細</a>
-            </p>
-          </div>
-        </article>
+        <a href={`/works/${w.id}/`}>
+          {img
+            ? <Image class="thumb" src={img} alt="" widths={[320, 640, 900]} sizes="(max-width: 560px) 40vw, (max-width: 1100px) 45vw, 340px" loading={!lazy && i < 6 ? 'eager' : 'lazy'} />
+            : <span class="thumb thumb-none" aria-hidden="true">{w.data.title}</span>}
+          <span class="work-text">
+            <h2>{w.data.what}</h2>
+            <span class="work-name">{w.data.title}<span>{yearOf(w)}</span>{awards > 0 && <span class="won">{awards}件受賞</span>}</span>
+            <span class="work-role">{w.data.role.map((k) => label('role', k)).join('、')}</span>
+          </span>
+        </a>
       </li>
     );
   })}

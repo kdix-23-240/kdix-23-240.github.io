@@ -1,10 +1,9 @@
 ---
 /**
- * 絞り込みバー。
- * - 主軸（primary）は常に見えるタブ（単一選択・「すべて」つき）。重要な条件は隠さない。
- * - それ以外の軸は「さらに絞り込む」を開いたときだけ出す（初期状態の選択肢を減らす）。
+ * 絞り込み。左の列に縦に並ぶ（スマホでは作品の上に横に並ぶ）。
+ * - 主軸（primary）は常に見える（単一選択・「すべて」つき）。
+ * - それ以外の軸・キーワード・並び順は「条件を追加」を開いたときだけ出す。
  * - 対象行: [data-row]。行は data-<軸名>="a b" と data-text を持つ。並び替え用に data-sort-* を持つ。
- * - [data-group] は中の行が全部隠れたら一緒に隠す（実績の年セクション用）。
  * - JS なしでは全件表示のまま。同じ軸内は OR、軸をまたぐと AND。状態は URL クエリに同期。
  */
 import { AXIS_LABEL, values, type Axis } from '../lib/data';
@@ -25,53 +24,34 @@ const tabs = toGroup(primary).options.filter((o) => o.count === undefined || o.c
 const groups: Group[] = [...axes.map(toGroup), ...extra];
 ---
 <form class="filter" id="filter" data-filter data-unit={unit} hidden>
-  <div class="filter-bar">
-    <div class="tabs" role="group" aria-label={AXIS_LABEL[primary]}>
+  <fieldset class="cats">
+    <legend>{AXIS_LABEL[primary]}</legend>
+    <div class="cats-list">
       <label><input type="radio" name={primary} value="" checked />すべて<span class="n">{total}</span></label>
       {tabs.map((o) => (
         <label><input type="radio" name={primary} value={o.key} data-label={o.label} />{o.label}{o.count !== undefined && <span class="n">{o.count}</span>}</label>
       ))}
     </div>
-    <div class="filter-tools">
-      <button type="button" class="btn btn-more" data-toggle-more aria-expanded="false" aria-controls="filter-more">
-        さらに絞り込む<span class="n" data-more-count></span>
-      </button>
-      {sort.length > 0 && (
-        <label class="sort"><span class="visually-hidden">並び替え</span>
-          <select name="sort">{sort.map((s) => <option value={s.value}>{s.label}</option>)}</select>
-        </label>
-      )}
-    </div>
-  </div>
+  </fieldset>
 
+  <div class="result">
+    <output id="result-count" class="visually-hidden" aria-live="polite">{total}{unit}</output>
+    <ul id="active-filters" aria-label="追加した条件"></ul>
+  </div>
+  <button type="button" class="link more-btn" data-toggle-more aria-expanded="false" aria-controls="filter-more">条件を追加<span class="n" data-more-count></span></button>
   <div class="filter-more" id="filter-more" hidden>
-    {search && (
-      <div class="field">
-        <label for="q">キーワード</label>
-        <input type="search" id="q" name="q" placeholder="作品名・技術・賞の名前など" autocomplete="off" />
-      </div>
-    )}
     {groups.map((g) => (
       <fieldset>
         <legend>{g.label}</legend>
-        <div class="opts">
-          {g.options.filter((o) => o.count === undefined || o.count > 0).map((o) => (
-            <label><input type="checkbox" name={g.name} value={o.key} data-label={o.label} />{o.label}{o.count !== undefined && <span class="n">{o.count}</span>}</label>
-          ))}
-        </div>
+        {g.options.filter((o) => o.count === undefined || o.count > 0).map((o) => (
+          <label><input type="checkbox" name={g.name} value={o.key} data-label={o.label} />{o.label}{o.count !== undefined && <span class="n">{o.count}</span>}</label>
+        ))}
       </fieldset>
     ))}
-    <div class="filter-foot">
-      <button type="button" class="btn btn-primary" data-close-more><span data-count-label>{total}{unit}を表示</span></button>
-      <button type="button" class="btn-link" id="filter-reset">条件をすべて解除</button>
-    </div>
+    {search && <div class="field"><label for="q">キーワード</label><input type="search" id="q" name="q" autocomplete="off" /></div>}
+    {sort.length > 0 && <div class="field"><label for="sort">並び順</label><select id="sort" name="sort">{sort.map((s) => <option value={s.value}>{s.label}</option>)}</select></div>}
   </div>
 </form>
-
-<div class="result-head">
-  <output id="result-count" aria-live="polite">{total}{unit}</output>
-  <ul class="active-filters" id="active-filters" aria-label="選択中の条件"></ul>
-</div>
 
 <script>
   const form = document.querySelector<HTMLFormElement>('form[data-filter]');
@@ -79,7 +59,6 @@ const groups: Group[] = [...axes.map(toGroup), ...extra];
     form.hidden = false;
     const unit = form.dataset.unit ?? '件';
     const rows = [...document.querySelectorAll<HTMLElement>('[data-row]')];
-    const groupsEl = [...document.querySelectorAll<HTMLElement>('[data-group]')];
     const list = document.querySelector<HTMLElement>('[data-sortable]');
     const out = document.querySelector<HTMLOutputElement>('#result-count');
     const empty = document.querySelector<HTMLElement>('#result-empty');
@@ -89,7 +68,6 @@ const groups: Group[] = [...axes.map(toGroup), ...extra];
     const more = form.querySelector<HTMLElement>('#filter-more')!;
     const moreBtn = form.querySelector<HTMLButtonElement>('[data-toggle-more]')!;
     const moreCount = form.querySelector<HTMLElement>('[data-more-count]')!;
-    const countLabel = form.querySelector<HTMLElement>('[data-count-label]')!;
     const inputs = [...form.querySelectorAll<HTMLInputElement>('input[type=checkbox], input[type=radio]')];
     const q = form.querySelector<HTMLInputElement>('input[name=q]');
     const axes = [...new Set(inputs.map((b) => b.name))];
@@ -128,15 +106,8 @@ const groups: Group[] = [...axes.map(toGroup), ...extra];
         li.appendChild(b);
         active.appendChild(li);
       };
-      for (const b of inputs) if (b.checked && b.value) add(b.dataset.label ?? b.value, () => { if (b.type === 'radio') clearAxis(b.name); else b.checked = false; });
+      for (const b of inputs) if (b.checked && b.value && b.type === 'checkbox') add(b.dataset.label ?? b.value, () => { b.checked = false; });
       if (text && q) add(`“${text}”`, () => { q.value = ''; });
-      if (active.children.length) {
-        const li = document.createElement('li');
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = 'clear'; b.textContent = 'すべて解除';
-        b.addEventListener('click', () => { clearAll(); apply(); });
-        li.appendChild(b); active.appendChild(li);
-      }
     }
 
     function apply(push = true) {
@@ -150,10 +121,8 @@ const groups: Group[] = [...axes.map(toGroup), ...extra];
         row.hidden = !ok;
         if (ok) shown++;
       }
-      for (const g of groupsEl) g.hidden = ![...g.querySelectorAll<HTMLElement>('[data-row]')].some((r) => !r.hidden);
       const filtered = shown !== rows.length;
       if (out) out.textContent = filtered ? `${shown}${unit}が該当（全${rows.length}${unit}）` : `全${rows.length}${unit}`;
-      countLabel.textContent = `${shown}${unit}を表示`;
       if (empty) empty.hidden = shown > 0;
       renderActive(text);
       sortRows();
@@ -178,18 +147,16 @@ const groups: Group[] = [...axes.map(toGroup), ...extra];
     if (q) q.value = params.get('q') ?? '';
     if (params.get('sort')) sortSels.forEach((o) => (o.value = params.get('sort')!));
     const setMore = (open: boolean) => { more.hidden = !open; moreBtn.setAttribute('aria-expanded', String(open)); };
-    // パネルは一覧に重なって開くので、外側のクリックと Esc で閉じる
-    document.addEventListener('click', (e) => { if (!more.hidden && !form.contains(e.target as Node)) setMore(false); });
     form.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !more.hidden) { setMore(false); moreBtn.focus(); } });
 
     form.addEventListener('input', () => apply());
-    form.addEventListener('submit', (e) => { e.preventDefault(); apply(); setMore(false); });
+    form.addEventListener('submit', (e) => { e.preventDefault(); apply(); });
     sortSels.forEach((el) => el.addEventListener('change', () => { sortSels.forEach((o) => (o.value = el.value)); apply(); }));
     moreBtn.addEventListener('click', () => setMore(more.hidden));
-    form.querySelector('[data-close-more]')?.addEventListener('click', () => { setMore(false); document.querySelector<HTMLElement>('#result-count')?.scrollIntoView({ block: 'nearest' }); });
-    form.querySelector('#filter-reset')?.addEventListener('click', () => { clearAll(); apply(); });
     document.querySelector('#result-reset')?.addEventListener('click', (e) => { e.preventDefault(); clearAll(); apply(); });
 
+    // 追加の条件つきの URL で開いたら、何で絞られているか見えるように開いておく
+    if (inputs.some((b) => b.type === 'checkbox' && b.checked) || q?.value) setMore(true);
     apply(false);
   }
 </script>

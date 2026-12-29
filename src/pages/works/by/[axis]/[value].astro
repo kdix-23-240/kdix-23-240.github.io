@@ -10,15 +10,14 @@ const value = Astro.params.value!;
 const works = worksBy(axis, value);
 const others = usedValues(axis);
 ---
-<Base title={`${AXIS_LABEL[axis]}: ${label(axis, value)}`} description={`${label(axis, value)} の作品 ${works.length} 件`}>
-  <section class="band by-band">
-    <div class="wrap"><h1>{label(axis, value)}</h1><p>{AXIS_LABEL[axis]}で絞り込んだ作品 {works.length}件</p></div>
-  </section>
-  <div class="wrap works">
-    <nav class="tabs tabs-links" aria-label={`他の${AXIS_LABEL[axis]}`}>
+<Base title={`${label(axis, value)}の作品`} description={`${label(axis, value)}の作品 ${works.length}件`}>
+  <nav class="cats" slot="side" aria-label={AXIS_LABEL[axis]}>
+    <p class="legend">{AXIS_LABEL[axis]}</p>
+    <div class="cats-list">
       <a href="/">すべて<span class="n">{getWorks().length}</span></a>
       {others.map((o) => <a href={`/works/by/${axis}/${o.key}/`} aria-current={o.key === value ? 'page' : undefined}>{o.label}<span class="n">{o.n}</span></a>)}
-    </nav>
-    <WorkList works={works} heading="h2" />
-  </div>
+    </div>
+  </nav>
+  <h1 class="visually-hidden">{label(axis, value)}の作品</h1>
+  <WorkList works={works} />
 </Base>

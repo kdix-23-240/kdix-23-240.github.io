@@ -20,9 +20,7 @@ const works = defineCollection({
     z.object({
       title: z.string(),
       codename: z.string().optional(),            // 英字の呼び名（キーワード検索の対象）
-      color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), // パッケージの色。棚・一覧・詳細ページの地に使う
-      summary: z.string().max(120),               // キャッチコピー（作品ページの冒頭）
-      what: z.string().max(24),                   // 作品を知らない人向けの「これは何か」。一覧や棚の見出しになる。固有名詞や比喩を避ける
+      what: z.string().max(24),                   // 作品を知らない人向けの「これは何か」。一覧の見出しになる。固有名詞や比喩を避ける
       did: z.string().max(110),                   // 自分がエンジニアとして何をしたか。本文で確かめられる事実だけ
       period: z.object({ start: ym, end: ym.optional() }),
       status: z.enum(['playable', 'released', 'wip', 'archived']),
@@ -35,8 +33,8 @@ const works = defineCollection({
       links: z
         .array(z.object({ kind: z.enum(['play', 'video', 'repo', 'article', 'site', 'other']), url: z.string().url(), label: z.string().optional() }))
         .default([]),
-      cover: image().optional(),                  // 題字やロゴの絵。作品ページで使う
-      scene: image().optional(),                  // 遊んでいる画面や現物の絵。知らない人にはロゴより伝わるので、棚と一覧で優先して使う
+      cover: image().optional(),                  // 題字やロゴの絵。scene が無ければ一覧にも使う
+      scene: image().optional(),                  // 遊んでいる画面や現物の絵。知らない人にはロゴより伝わるので、一覧で優先して使う
       shots: z.array(image()).default([]),
     }),
 });
